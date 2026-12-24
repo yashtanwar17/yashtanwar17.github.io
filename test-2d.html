@@ -326,14 +326,10 @@
 
   <script>
     // =========================================================================
-    // 1. ZERO-SETUP SIGNALING (ntfy.sh SSE + POST) & STUN/TURN SERVERS
+    // 1. FIREBASE REALTIME DATABASE SIGNALING + STUN/TURN SERVERS
     // =========================================================================
-    const SIGNALING_CONFIG = {
-      baseUrl: "https://ntfy.sh",
-      topicPrefix: "meadow-walk-webrtc-v2-"
-    };
+    const FIREBASE_DB_URL = "https://realtime-database-5788e-default-rtdb.firebaseio.com";
 
-    // Includes TURN relay servers so friends across the internet / strict NAT can connect
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
@@ -378,7 +374,7 @@
     const terrainCtx = terrainCanvas.getContext("2d");
     let terrainSeed = 4219;
 
-    const SPEED = 220; // pixels / second
+    const SPEED = 220;
     const PLAYER_RADIUS = 16;
 
     const players = {
@@ -435,16 +431,15 @@
     }
 
     // Multiplayer / WebRTC state
-    let role = "p1"; // 'p1' (Host) or 'p2' (Guest)
+    let role = "p1";
     let isConnected = false;
     let peerConnection = null;
     let dataChannel = null;
-    let eventSource = null;
+    let signalStream = null;
     let currentRoom = "";
     let lastSendTime = 0;
     let pendingIceCandidates = [];
-    let joinRetryTimer = null;
-    let offerSent = false;
+    let processedKeys = new Set();
 
     function mulberry32(a) {
       return function () {
@@ -471,7 +466,6 @@
 
       const rand = mulberry32(terrainSeed);
 
-      // Base meadow gradient
       const bgGrad = terrainCtx.createRadialGradient(
         width * 0.5, height * 0.5, Math.min(width, height) * 0.1,
         width * 0.5, height * 0.5, Math.max(width, height) * 0.78
@@ -482,7 +476,6 @@
       terrainCtx.fillStyle = bgGrad;
       terrainCtx.fillRect(0, 0, width, height);
 
-      // Layered soft grass patches
       const patchColors = ["#72b354", "#5c9b43", "#498435", "#7abb5b"];
       for (let i = 0; i < 48; i++) {
         const px = rand() * width;
@@ -501,7 +494,6 @@
       }
       terrainCtx.globalAlpha = 1;
 
-      // Winding dirt path across the meadow
       const pathPoints = [
         { x: -30, y: height * 0.68 },
         { x: width * 0.22, y: height * 0.62 },
@@ -533,7 +525,6 @@
       strokePath("#cca975", 46);
       strokePath("#d6b685", 24);
 
-      // Stepping stones along the dirt path
       for (let i = 0; i < 18; i++) {
         const t = i / 17;
         const idx = Math.min(Math.floor(t * (pathPoints.length - 1)), pathPoints.length - 2);
@@ -562,7 +553,6 @@
         terrainCtx.restore();
       }
 
-      // Small pond with sandy rim & lily pad
       pondInfo = {
         x: width * 0.24,
         y: height * 0.28,
@@ -596,7 +586,6 @@
       drawLilyPad(terrainCtx, -pondInfo.rx * 0.32, pondInfo.ry * 0.22, 10, 2.2);
       terrainCtx.restore();
 
-      // Grass tufts
       terrainCtx.strokeStyle = "#316124";
       terrainCtx.lineWidth = 2;
       terrainCtx.lineCap = "round";
@@ -614,7 +603,6 @@
         terrainCtx.stroke();
       }
 
-      // Scattered wildflowers
       const flowerColors = ["#fff4b8", "#ffffff", "#ffadc6", "#ffd166", "#c7e7ff"];
       for (let i = 0; i < 55; i++) {
         const fx = 28 + rand() * (width - 56);
@@ -634,7 +622,6 @@
         terrainCtx.fill();
       }
 
-      // Rocks framing the edges
       for (let i = 0; i < 14; i++) {
         const edge = i % 4;
         let rx, ry;
@@ -645,7 +632,6 @@
         drawRock(terrainCtx, rx, ry, 14 + rand() * 12, rand() * Math.PI);
       }
 
-      // Soft-shaded trees framing the perimeter
       const trees = [];
       const spacing = 115;
       for (let x = 20; x < width; x += spacing) {
@@ -771,7 +757,6 @@
     window.addEventListener("keydown", (e) => {
       if (document.activeElement === roomInput) return;
 
-      // Press Enter to jump into chat when connected
       if (e.key === "Enter" && isConnected && document.activeElement !== chatInput) {
         e.preventDefault();
         keys.clear();
@@ -806,7 +791,7 @@
 
       const p = senderRole === "p1" ? players.p1 : players.p2;
       p.chatText = clean;
-      p.chatTimer = 5.0; // seconds speech bubble stays visible
+      p.chatTimer = 5.0;
 
       const div = document.createElement("div");
       div.className = "chat-msg";
@@ -841,7 +826,7 @@
     });
 
     // =========================================================================
-    // 5. WEBRTC + SIGNALING (With ICE Queueing, Retry & TURN Relay)
+    // 5. FIREBASE REST + SSE SIGNALING & WEBRTC
     // =========================================================================
     function generateCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -852,36 +837,51 @@
       return code;
     }
 
-    async function sendSignal(room, payload) {
-      const url = `${SIGNALING_CONFIG.baseUrl}/${SIGNALING_CONFIG.topicPrefix}${room}`;
-      try {
-        await fetch(url, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.error("Signal send failed:", err);
-      }
+    function roomUrl(room, path = "") {
+      return `${FIREBASE_DB_URL}/rooms/${room}${path}.json`;
     }
 
-    function listenSignals(room, onMessage, onOpen) {
-      if (eventSource) eventSource.close();
-      const url = `${SIGNALING_CONFIG.baseUrl}/${SIGNALING_CONFIG.topicPrefix}${room}/sse`;
-      eventSource = new EventSource(url);
-      if (onOpen) {
-        eventSource.onopen = onOpen;
-      }
-      eventSource.onmessage = (event) => {
+    async function fbSet(room, path, data) {
+      const res = await fetch(roomUrl(room, path), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase write failed (${res.status}). Check DB rules.`);
+    }
+
+    async function fbPush(room, path, data) {
+      const res = await fetch(roomUrl(room, path), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase push failed (${res.status}). Check DB rules.`);
+    }
+
+    function fbSubscribe(room, path, onUpdate) {
+      if (signalStream) signalStream.close();
+      signalStream = new EventSource(roomUrl(room, path));
+
+      const handleEvent = (e) => {
+        if (!e.data || e.data === "null") return;
         try {
-          const envelope = JSON.parse(event.data);
-          if (envelope && envelope.message) {
-            const msg = JSON.parse(envelope.message);
-            onMessage(msg);
-          }
+          const payload = JSON.parse(e.data);
+          onUpdate(payload);
         } catch {
-          // ignore non-JSON keepalive frames
+          // ignore keepalive
         }
       };
+
+      signalStream.addEventListener("put", handleEvent);
+      signalStream.addEventListener("patch", handleEvent);
+    }
+
+    function closeSignaling() {
+      if (signalStream) {
+        signalStream.close();
+        signalStream = null;
+      }
     }
 
     async function flushIceQueue() {
@@ -891,23 +891,16 @@
         try {
           await peerConnection.addIceCandidate(new RTCIceCandidate(cand));
         } catch (err) {
-          console.error("Failed adding queued ICE candidate:", err);
+          console.error("ICE error:", err);
         }
-      }
-    }
-
-    function clearJoinRetry() {
-      if (joinRetryTimer) {
-        clearInterval(joinRetryTimer);
-        joinRetryTimer = null;
       }
     }
 
     function resetLobby(msg) {
       isConnected = false;
-      offerSent = false;
       pendingIceCandidates = [];
-      clearJoinRetry();
+      processedKeys.clear();
+      closeSignaling();
       lobbyOverlay.classList.remove("hidden");
       chatContainer.classList.remove("visible");
       lobbyStatus.textContent = msg;
@@ -919,13 +912,9 @@
       dataChannel = dc;
       dataChannel.onopen = () => {
         isConnected = true;
-        clearJoinRetry();
         lobbyOverlay.classList.add("hidden");
         chatContainer.classList.add("visible");
-        if (eventSource) {
-          eventSource.close();
-          eventSource = null;
-        }
+        closeSignaling();
       };
       dataChannel.onmessage = (event) => {
         try {
@@ -952,18 +941,18 @@
     function createPeerConnection(room, myRole) {
       const pc = new RTCPeerConnection(RTC_CONFIG);
       pendingIceCandidates = [];
+      const icePath = myRole === "p1" ? "/hostCandidates" : "/guestCandidates";
 
       pc.onicecandidate = (e) => {
         if (e.candidate) {
-          sendSignal(room, { type: "ice", from: myRole, candidate: e.candidate });
+          fbPush(room, icePath, e.candidate.toJSON()).catch(console.error);
         }
       };
 
       pc.oniceconnectionstatechange = () => {
         const s = pc.iceConnectionState;
         if (s === "checking") {
-          const label = myRole === "p1" ? hostStatus : lobbyStatus;
-          label.textContent = "Negotiating P2P / TURN relay…";
+          (myRole === "p1" ? hostStatus : lobbyStatus).textContent = "Negotiating P2P / TURN relay…";
         } else if (s === "failed") {
           resetLobby("Connection failed (strict firewall). Try again.");
         }
@@ -972,45 +961,78 @@
       return pc;
     }
 
+    async function processCandidates(obj) {
+      if (!obj || typeof obj !== "object") return;
+      for (const [key, cand] of Object.entries(obj)) {
+        if (!cand || processedKeys.has(key)) continue;
+        processedKeys.add(key);
+        if (peerConnection && peerConnection.remoteDescription) {
+          try {
+            await peerConnection.addIceCandidate(new RTCIceCandidate(cand));
+          } catch (err) {
+            console.error("Failed adding ICE candidate:", err);
+          }
+        } else {
+          pendingIceCandidates.push(cand);
+        }
+      }
+    }
+
     // Host: Make Lobby
-    makeLobbyBtn.addEventListener("click", () => {
+    makeLobbyBtn.addEventListener("click", async () => {
       role = "p1";
-      offerSent = false;
+      processedKeys.clear();
       currentRoom = generateCode();
       roomCodeDisplay.textContent = currentRoom;
       hostPanel.classList.add("active");
-      hostStatus.textContent = "Waiting for Player 2…";
+      hostStatus.textContent = "Creating room…";
       makeLobbyBtn.disabled = true;
       joinLobbyBtn.disabled = true;
       lobbyStatus.textContent = "";
 
-      peerConnection = createPeerConnection(currentRoom, "p1");
-      const dc = peerConnection.createDataChannel("game", { ordered: true });
-      setupDataChannel(dc);
+      try {
+        peerConnection = createPeerConnection(currentRoom, "p1");
+        const dc = peerConnection.createDataChannel("game", { ordered: true });
+        setupDataChannel(dc);
 
-      listenSignals(currentRoom, async (msg) => {
-        if (msg.from === "p1") return;
-        try {
-          if (msg.type === "join" && !offerSent) {
-            offerSent = true;
-            hostStatus.textContent = "Player 2 found! Connecting…";
-            const offer = await peerConnection.createOffer();
-            await peerConnection.setLocalDescription(offer);
-            await sendSignal(currentRoom, { type: "offer", from: "p1", sdp: offer });
-          } else if (msg.type === "answer" && !peerConnection.currentRemoteDescription) {
-            await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+
+        await fbSet(currentRoom, "", {
+          offer: { type: offer.type, sdp: offer.sdp },
+          createdAt: Date.now()
+        });
+
+        hostStatus.textContent = "Waiting for Player 2…";
+
+        fbSubscribe(currentRoom, "", async (msg) => {
+          const path = msg.path || "/";
+          const data = msg.data;
+          if (!data) return;
+
+          if (path === "/" && data.answer && !peerConnection.currentRemoteDescription) {
+            hostStatus.textContent = "Player 2 joined! Connecting…";
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
             await flushIceQueue();
-          } else if (msg.type === "ice" && msg.candidate) {
-            if (peerConnection.remoteDescription) {
-              await peerConnection.addIceCandidate(new RTCIceCandidate(msg.candidate));
-            } else {
-              pendingIceCandidates.push(msg.candidate);
-            }
+          } else if (path === "/answer" && !peerConnection.currentRemoteDescription) {
+            hostStatus.textContent = "Player 2 joined! Connecting…";
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(data));
+            await flushIceQueue();
           }
-        } catch (err) {
-          console.error("Host signaling error:", err);
-        }
-      });
+
+          if (path === "/" && data.guestCandidates) {
+            await processCandidates(data.guestCandidates);
+          } else if (path === "/guestCandidates") {
+            await processCandidates(data);
+          } else if (path.startsWith("/guestCandidates/")) {
+            const key = path.split("/")[2];
+            await processCandidates({ [key]: data });
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        resetLobby(err.message || "Could not create room.");
+      }
     });
 
     // Copy Room Code
@@ -1026,7 +1048,7 @@
     });
 
     // Guest: Join Lobby
-    joinLobbyBtn.addEventListener("click", () => {
+    joinLobbyBtn.addEventListener("click", async () => {
       const code = roomInput.value.trim().toUpperCase();
       if (code.length !== 6) {
         lobbyStatus.textContent = "Enter a 6-character code.";
@@ -1034,58 +1056,50 @@
       }
 
       role = "p2";
+      processedKeys.clear();
       currentRoom = code;
       makeLobbyBtn.disabled = true;
       joinLobbyBtn.disabled = true;
-      lobbyStatus.textContent = "Connecting to lobby…";
+      lobbyStatus.textContent = "Fetching room…";
 
-      peerConnection = createPeerConnection(currentRoom, "p2");
-      peerConnection.ondatachannel = (e) => setupDataChannel(e.channel);
-
-      listenSignals(
-        currentRoom,
-        async (msg) => {
-          if (msg.from === "p2") return;
-          try {
-            if (msg.type === "offer" && !peerConnection.currentRemoteDescription) {
-              clearJoinRetry();
-              lobbyStatus.textContent = "Offer received, handshaking…";
-              await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-              await flushIceQueue();
-              const answer = await peerConnection.createAnswer();
-              await peerConnection.setLocalDescription(answer);
-              await sendSignal(currentRoom, { type: "answer", from: "p2", sdp: answer });
-            } else if (msg.type === "ice" && msg.candidate) {
-              if (peerConnection.remoteDescription) {
-                await peerConnection.addIceCandidate(new RTCIceCandidate(msg.candidate));
-              } else {
-                pendingIceCandidates.push(msg.candidate);
-              }
-            }
-          } catch (err) {
-            console.error("Guest signaling error:", err);
-          }
-        },
-        () => {
-          // Send join immediately once SSE listener is open, then retry every 2s until offer arrives
-          sendSignal(currentRoom, { type: "join", from: "p2" });
-          let retries = 0;
-          clearJoinRetry();
-          joinRetryTimer = setInterval(() => {
-            if (peerConnection && peerConnection.currentRemoteDescription) {
-              clearJoinRetry();
-              return;
-            }
-            retries += 1;
-            if (retries > 10) {
-              clearJoinRetry();
-              resetLobby("Host not responding. Check the code.");
-              return;
-            }
-            sendSignal(currentRoom, { type: "join", from: "p2" });
-          }, 2000);
+      try {
+        const res = await fetch(roomUrl(currentRoom));
+        if (!res.ok) throw new Error(`Firebase read failed (${res.status}).`);
+        const roomData = await res.json();
+        if (!roomData || !roomData.offer) {
+          resetLobby("Room not found. Check the code.");
+          return;
         }
-      );
+
+        peerConnection = createPeerConnection(currentRoom, "p2");
+        peerConnection.ondatachannel = (e) => setupDataChannel(e.channel);
+
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(roomData.offer));
+        if (roomData.hostCandidates) {
+          await processCandidates(roomData.hostCandidates);
+        }
+
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+        await fbSet(currentRoom, "/answer", { type: answer.type, sdp: answer.sdp });
+
+        lobbyStatus.textContent = "Handshaking…";
+
+        fbSubscribe(currentRoom, "/hostCandidates", async (msg) => {
+          const path = msg.path || "/";
+          const data = msg.data;
+          if (!data) return;
+          if (path === "/") {
+            await processCandidates(data);
+          } else {
+            const key = path.slice(1);
+            await processCandidates({ [key]: data });
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        resetLobby(err.message || "Could not join room.");
+      }
     });
 
     roomInput.addEventListener("keydown", (e) => {
@@ -1112,7 +1126,6 @@
       const bx = clamp(p.x - bw / 2, 8, width - bw - 8);
       const by = Math.max(8, p.y - 54);
 
-      // Bubble background
       ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
       ctx.strokeStyle = "rgba(25, 38, 28, 0.25)";
       ctx.lineWidth = 1.2;
@@ -1121,7 +1134,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Tail
       ctx.beginPath();
       ctx.moveTo(p.x - 5, by + bh);
       ctx.lineTo(p.x, by + bh + 6);
@@ -1129,7 +1141,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Text
       ctx.fillStyle = "#1c241d";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1145,7 +1156,6 @@
       ctx.save();
       ctx.translate(p.x, p.y);
 
-      // Grounded drop shadow
       ctx.fillStyle = "rgba(15, 32, 14, 0.36)";
       ctx.beginPath();
       ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2);
@@ -1154,7 +1164,6 @@
       ctx.rotate(p.angle);
       ctx.translate(0, -bob * 0.45);
 
-      // Feet
       ctx.fillStyle = "#3b2c20";
       ctx.beginPath();
       ctx.ellipse(-swing * 0.85, -7, 6.5, 4.2, 0, 0, Math.PI * 2);
@@ -1163,7 +1172,6 @@
       ctx.ellipse(swing * 0.85, 7, 6.5, 4.2, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hands
       ctx.fillStyle = p.colors.skin;
       ctx.beginPath();
       ctx.arc(swing * 0.7 + 4, -13, 4.2, 0, Math.PI * 2);
@@ -1172,7 +1180,6 @@
       ctx.arc(-swing * 0.7 + 4, 13, 4.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Backpack
       ctx.fillStyle = "#6e472b";
       ctx.beginPath();
       ctx.roundRect(-14, -9, 9, 18, 4);
@@ -1182,7 +1189,6 @@
       ctx.roundRect(-13, -7, 5, 14, 2);
       ctx.fill();
 
-      // Shoulders / Tunic
       ctx.fillStyle = p.colors.bodyDark;
       ctx.beginPath();
       ctx.ellipse(-1, 0, 11.5, 13.5, 0, 0, Math.PI * 2);
@@ -1193,27 +1199,23 @@
       ctx.ellipse(1, 0, 10, 11.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Collar highlight
       ctx.strokeStyle = p.colors.trim;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(2, 0, 7.5, -Math.PI * 0.65, Math.PI * 0.65);
       ctx.stroke();
 
-      // Head
       ctx.fillStyle = p.colors.skin;
       ctx.beginPath();
       ctx.arc(2, 0, 8.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Eyes
       ctx.fillStyle = "#1d1d1d";
       ctx.beginPath();
       ctx.arc(7.8, -3.2, 1.35, 0, Math.PI * 2);
       ctx.arc(7.8, 3.2, 1.35, 0, Math.PI * 2);
       ctx.fill();
 
-      // Hat / hair cap
       ctx.fillStyle = p.colors.hat;
       ctx.beginPath();
       ctx.arc(0.5, 0, 8.2, Math.PI * 0.45, Math.PI * 1.55);
@@ -1295,7 +1297,6 @@
 
       ctx.drawImage(terrainCanvas, 0, 0, width, height);
 
-      // Animated pond ripple
       const ripple = (now * 0.0005) % 1;
       ctx.save();
       ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - ripple) * 0.35})`;
