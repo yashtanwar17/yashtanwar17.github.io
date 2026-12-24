@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meadow Walk — Infinite WebRTC Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     * {
       margin: 0;
@@ -24,9 +27,10 @@
       display: block;
       width: 100vw;
       height: 100vh;
+      cursor: crosshair;
     }
 
-    /* Minimal floating lobby overlay (no heavy backdrop-filter to prevent GPU stutter) */
+    /* Minimal floating lobby overlay */
     #lobby-overlay {
       position: fixed;
       inset: 0;
@@ -35,6 +39,7 @@
       justify-content: center;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      z-index: 20;
     }
 
     #lobby-overlay.hidden {
@@ -45,18 +50,18 @@
 
     .lobby-card {
       pointer-events: auto;
-      background: rgba(22, 34, 24, 0.93);
+      background: rgba(22, 34, 24, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 16px;
       padding: 26px 28px;
       width: 310px;
       color: #f4f7f2;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
 
     .lobby-title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: 0.4px;
       margin-bottom: 18px;
@@ -74,31 +79,17 @@
       transition: transform 0.1s ease, filter 0.15s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, #f2c94c, #d99b26);
       color: #1e1b10;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.06);
-    }
-
     .btn-secondary {
       background: linear-gradient(135deg, #4cb8c4, #2f80ed);
       color: #ffffff;
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      filter: brightness(1.08);
     }
 
     .btn-subtle {
@@ -109,20 +100,13 @@
       font-size: 0.85rem;
     }
 
-    .btn-subtle:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
     .divider {
       height: 1px;
       background: rgba(255, 255, 255, 0.12);
       margin: 16px 0;
     }
 
-    .join-row {
-      display: flex;
-      gap: 8px;
-    }
+    .join-row { display: flex; gap: 8px; }
 
     #room-input {
       flex: 1;
@@ -140,9 +124,7 @@
       outline: none;
     }
 
-    #room-input:focus {
-      border-color: #4cb8c4;
-    }
+    #room-input:focus { border-color: #4cb8c4; }
 
     #host-panel {
       margin-top: 14px;
@@ -153,9 +135,7 @@
       display: none;
     }
 
-    #host-panel.active {
-      display: block;
-    }
+    #host-panel.active { display: block; }
 
     .code-row {
       display: flex;
@@ -180,43 +160,122 @@
       margin-top: 10px;
     }
 
+    /* 8-Slot Pixelated Hotbar / Inventory */
+    #hotbar-wrap {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 12;
+      pointer-events: auto;
+    }
+
+    #hotbar-label {
+      font-family: "Press Start 2P", "Courier New", monospace;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: #fff6c9;
+      text-shadow: 0 2px 0 #1b2419, 1px 0 0 #1b2419, -1px 0 0 #1b2419, 0 -1px 0 #1b2419;
+      min-height: 12px;
+      pointer-events: none;
+    }
+
+    #hotbar {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(20, 30, 20, 0.82);
+      border: 3px solid #3c4f3b;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .inv-slot {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      background: rgba(38, 52, 38, 0.9);
+      border: 2px solid #596f56;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.08s ease;
+    }
+
+    .inv-slot:hover {
+      background: rgba(54, 72, 54, 0.95);
+    }
+
+    .inv-slot.active {
+      border-color: #f9d84a;
+      background: rgba(88, 92, 52, 0.92);
+      box-shadow: 0 0 0 2px #1c1a0e, inset 0 0 10px rgba(249, 216, 74, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .slot-key {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      font-family: "Press Start 2P", "Courier New", monospace;
+      font-size: 7px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .slot-count {
+      position: absolute;
+      bottom: 3px;
+      right: 4px;
+      font-family: "Press Start 2P", "Courier New", monospace;
+      font-size: 8px;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #111;
+    }
+
+    .inv-slot svg {
+      width: 30px;
+      height: 30px;
+      shape-rendering: crispEdges;
+    }
+
     /* Minimal floating in-game chat */
     #chat-container {
       position: fixed;
       left: 16px;
       bottom: 16px;
-      width: 275px;
+      width: 260px;
       max-width: calc(100vw - 32px);
       display: none;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       pointer-events: none;
       z-index: 10;
     }
 
-    #chat-container.visible {
-      display: flex;
-    }
+    #chat-container.visible { display: flex; }
 
     #chat-messages {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 165px;
+      gap: 4px;
+      max-height: 150px;
       overflow-y: auto;
       scrollbar-width: none;
     }
-
-    #chat-messages::-webkit-scrollbar {
-      display: none;
-    }
+    #chat-messages::-webkit-scrollbar { display: none; }
 
     .chat-msg {
-      background: rgba(18, 28, 20, 0.78);
+      background: rgba(18, 28, 20, 0.8);
       color: #f4f7f2;
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 0.84rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       line-height: 1.3;
       word-break: break-word;
       width: fit-content;
@@ -224,17 +283,8 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .chat-msg .sender-p1 {
-      color: #f9e8a2;
-      font-weight: 700;
-      margin-right: 5px;
-    }
-
-    .chat-msg .sender-p2 {
-      color: #8ee6f5;
-      font-weight: 700;
-      margin-right: 5px;
-    }
+    .chat-msg .sender-p1 { color: #f9e8a2; font-weight: 700; margin-right: 5px; }
+    .chat-msg .sender-p2 { color: #8ee6f5; font-weight: 700; margin-right: 5px; }
 
     #chat-form {
       display: flex;
@@ -245,33 +295,26 @@
     #chat-input {
       flex: 1;
       min-width: 0;
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(18, 28, 20, 0.82);
-      color: #ffffff;
-      font-size: 0.85rem;
+      background: rgba(18, 28, 20, 0.84);
+      color: #fff;
+      font-size: 0.82rem;
       outline: none;
       user-select: text;
     }
 
-    #chat-input::placeholder {
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    #chat-input:focus {
-      border-color: #f9e8a2;
-      background: rgba(18, 28, 20, 0.94);
-    }
+    #chat-input:focus { border-color: #f9e8a2; }
 
     #chat-send-btn {
-      padding: 8px 12px;
+      padding: 7px 11px;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       background: #f2c94c;
       color: #1e1b10;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
   </style>
@@ -279,10 +322,10 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
+  <!-- Lobby Overlay -->
   <div id="lobby-overlay">
     <div class="lobby-card">
       <div class="lobby-title">Meadow Walk</div>
-
       <button id="make-lobby-btn" class="btn btn-primary">Make Lobby</button>
 
       <div id="host-panel">
@@ -299,7 +342,6 @@
         <input id="room-input" type="text" maxlength="6" placeholder="CODE" autocomplete="off" />
         <button id="join-lobby-btn" class="btn btn-secondary" style="width:auto; padding:10px 18px;">Join</button>
       </div>
-
       <div id="lobby-status" class="status-text"></div>
     </div>
   </div>
@@ -308,9 +350,15 @@
   <div id="chat-container">
     <div id="chat-messages"></div>
     <form id="chat-form" autocomplete="off">
-      <input id="chat-input" type="text" maxlength="140" placeholder="Press Enter to chat…" />
+      <input id="chat-input" type="text" maxlength="140" placeholder="Enter to chat…" />
       <button id="chat-send-btn" type="submit">Send</button>
     </form>
+  </div>
+
+  <!-- 8-Slot Pixelated Hotbar -->
+  <div id="hotbar-wrap">
+    <div id="hotbar-label">PICKAXE</div>
+    <div id="hotbar"></div>
   </div>
 
   <script>
@@ -338,7 +386,7 @@
 
     // UI Elements
     const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
     const lobbyOverlay = document.getElementById("lobby-overlay");
     const makeLobbyBtn = document.getElementById("make-lobby-btn");
     const joinLobbyBtn = document.getElementById("join-lobby-btn");
@@ -348,58 +396,114 @@
     const hostStatus = document.getElementById("host-status");
     const roomCodeDisplay = document.getElementById("room-code-display");
     const lobbyStatus = document.getElementById("lobby-status");
-
     const chatContainer = document.getElementById("chat-container");
     const chatMessages = document.getElementById("chat-messages");
     const chatForm = document.getElementById("chat-form");
     const chatInput = document.getElementById("chat-input");
+    const hotbarEl = document.getElementById("hotbar");
+    const hotbarLabel = document.getElementById("hotbar-label");
 
-    // Viewport & Camera
+    // Viewport & Constants
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5); // capped at 1.5 for smooth 60fps
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const CHUNK_SIZE = 512;
-    const MAX_CACHED_CHUNKS = 36;
+    const MAX_CACHED_CHUNKS = 32;
     const WORLD_SEED = 1337;
-    const SPEED = 240;
+    const SPEED = 245;
+    const SWING_DURATION = 0.24;
 
-    // World coordinates (infinite map centered around 0,0)
+    // Pixelated SVG icons for inventory
+    const ICONS = {
+      pickaxe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#6e472b"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="7" width="2" height="2" fill="#6e472b"/><rect x="9" y="5" width="2" height="2" fill="#8c5c38"/><rect x="11" y="3" width="2" height="2" fill="#70d6ff"/><rect x="7" y="1" width="4" height="2" fill="#a8e6ff"/><rect x="5" y="2" width="2" height="2" fill="#52b2cf"/><rect x="11" y="5" width="2" height="4" fill="#52b2cf"/><rect x="10" y="2" width="3" height="2" fill="#d9f5ff"/></svg>`,
+      axe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#6e472b"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="7" width="2" height="2" fill="#6e472b"/><rect x="9" y="5" width="2" height="2" fill="#8c5c38"/><rect x="8" y="2" width="4" height="2" fill="#d8dee9"/><rect x="10" y="4" width="4" height="3" fill="#aeb8c7"/><rect x="11" y="7" width="3" height="2" fill="#8893a5"/><rect x="12" y="2" width="2" height="2" fill="#eceff4"/></svg>`,
+      sword: `<svg viewBox="0 0 16 16"><rect x="2" y="12" width="2" height="2" fill="#5a3a22"/><rect x="4" y="10" width="2" height="2" fill="#7a5131"/><rect x="3" y="7" width="2" height="2" fill="#f2c94c"/><rect x="5" y="9" width="2" height="2" fill="#d99b26"/><rect x="7" y="11" width="2" height="2" fill="#f2c94c"/><rect x="6" y="7" width="2" height="2" fill="#dce5f2"/><rect x="8" y="5" width="2" height="2" fill="#dce5f2"/><rect x="10" y="3" width="2" height="2" fill="#ffffff"/><rect x="12" y="1" width="2" height="2" fill="#a8d5ff"/></svg>`,
+      stone: `<svg viewBox="0 0 16 16"><rect x="4" y="6" width="8" height="6" fill="#7d8580"/><rect x="5" y="4" width="6" height="2" fill="#9ea6a1"/><rect x="5" y="6" width="3" height="2" fill="#bcc4bf"/><rect x="8" y="9" width="4" height="3" fill="#5f6662"/></svg>`,
+      wood: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="5" fill="#6e472b"/><rect x="4" y="5" width="8" height="2" fill="#8f5f3b"/><rect x="3" y="7" width="3" height="3" fill="#c99b6d"/><rect x="4" y="8" width="1" height="1" fill="#8c5c38"/></svg>`
+    };
+
+    // 8-slot Inventory State
+    const inventory = [
+      { id: "pickaxe", name: "PICKAXE", count: 0 },
+      { id: "axe", name: "AXE", count: 0 },
+      { id: "sword", name: "SWORD", count: 0 },
+      { id: "stone", name: "STONE", count: 0 },
+      { id: "wood", name: "WOOD", count: 0 },
+      null,
+      null,
+      null
+    ];
+    let selectedSlot = 0;
+
+    function renderHotbar() {
+      hotbarEl.innerHTML = "";
+      inventory.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "inv-slot" + (idx === selectedSlot ? " active" : "");
+        const key = document.createElement("span");
+        key.className = "slot-key";
+        key.textContent = idx + 1;
+        div.appendChild(key);
+
+        if (item) {
+          div.innerHTML += ICONS[item.id] || "";
+          if (item.count > 0) {
+            const cnt = document.createElement("span");
+            cnt.className = "slot-count";
+            cnt.textContent = item.count;
+            div.appendChild(cnt);
+          }
+        }
+        div.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          selectSlot(idx);
+        });
+        hotbarEl.appendChild(div);
+      });
+      const activeItem = inventory[selectedSlot];
+      hotbarLabel.textContent = activeItem ? activeItem.name : "";
+    }
+
+    function selectSlot(idx) {
+      selectedSlot = clamp(idx, 0, 7);
+      renderHotbar();
+    }
+
+    // Players
     const players = {
       p1: {
-        x: -60, y: 0,
-        targetX: -60, targetY: 0,
+        x: -60, y: 0, targetX: -60, targetY: 0,
         angle: 0, targetAngle: 0,
-        walkTime: 0,
-        moving: false,
+        walkTime: 0, moving: false,
+        slot: 0, swingTime: 0,
         chatText: "", chatTimer: 0,
-        colors: {
-          body: "#e8b923", bodyDark: "#b58912",
-          trim: "#fff3b0", skin: "#f4cba0", hat: "#d99b26"
-        }
+        colors: { body: "#e8b923", bodyDark: "#b58912", trim: "#fff3b0", skin: "#f4cba0", hat: "#d99b26" }
       },
       p2: {
-        x: 60, y: 0,
-        targetX: 60, targetY: 0,
+        x: 60, y: 0, targetX: 60, targetY: 0,
         angle: Math.PI, targetAngle: Math.PI,
-        walkTime: 0,
-        moving: false,
+        walkTime: 0, moving: false,
+        slot: 0, swingTime: 0,
         chatText: "", chatTimer: 0,
-        colors: {
-          body: "#2899b8", bodyDark: "#1a6880",
-          trim: "#b8f2ff", skin: "#f1c298", hat: "#1f7a96"
-        }
+        colors: { body: "#2899b8", bodyDark: "#1a6880", trim: "#b8f2ff", skin: "#f1c298", hat: "#1f7a96" }
       }
     };
 
     const camera = { x: 0, y: 0 };
 
+    // Dynamic world state for harvestable nodes
+    const brokenNodes = new Set(); // id strings like "r_0_0_2" or "t_0_0_1"
+    const nodeHp = new Map();      // id -> remaining hp
+    const nodeShake = new Map();   // id -> shake timer
+    const particles = [];          // chips & floating +1 text
+
     // Multiplayer State
     let role = "p1";
     let isConnected = false;
     let peerConnection = null;
-    let moveChannel = null; // unordered, maxRetransmits: 0 (no stutter)
-    let chatChannel = null; // reliable, ordered
+    let moveChannel = null;
+    let chatChannel = null;
     let signalStream = null;
     let currentRoom = "";
     let lastSendTime = 0;
@@ -407,8 +511,12 @@
     let processedKeys = new Set();
 
     // =========================================================================
-    // 2. FAST DETERMINISTIC NOISE & INFINITE CHUNK TERRAIN
+    // 2. FAST DETERMINISTIC WORLD & CACHED CHUNK TERRAIN
     // =========================================================================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
     function hash2D(x, y, seed = WORLD_SEED) {
       let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
       h = (h ^ (h >>> 13)) >>> 0;
@@ -442,30 +550,99 @@
       return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
     }
 
-    // Winding infinite road curve Y at any world X
     function roadCenterY(x) {
       return Math.sin(x * 0.0018) * 180 + Math.sin(x * 0.0043) * 65;
     }
 
-    // Crossing north-south trail X at any world Y
     function crossRoadCenterX(y) {
       return Math.cos(y * 0.0016) * 210 + Math.sin(y * 0.0038) * 60;
     }
 
     function getDistToRoad(wx, wy) {
-      const d1 = Math.abs(wy - roadCenterY(wx));
-      const d2 = Math.abs(wx - crossRoadCenterX(wy));
-      return Math.min(d1, d2);
+      return Math.min(Math.abs(wy - roadCenterY(wx)), Math.abs(wx - crossRoadCenterX(wy)));
     }
 
-    // Chunk LRU cache
-    const chunkCache = new Map();
+    function getPondInChunk(cx, cy) {
+      if (Math.abs(cx) === 0 && Math.abs(cy) === 0) return null;
+      const r = chunkRng(cx, cy);
+      if (r() > 0.28) return null;
+      const lx = 130 + r() * (CHUNK_SIZE - 260);
+      const ly = 130 + r() * (CHUNK_SIZE - 260);
+      if (getDistToRoad(cx * CHUNK_SIZE + lx, cy * CHUNK_SIZE + ly) < 95) return null;
+      return { lx, ly, rx: 46 + r() * 34, ry: 34 + r() * 26, rot: (r() - 0.5) * 0.6 };
+    }
 
+    // Deterministic harvestable rocks & trees per chunk
+    const chunkObjectsCache = new Map();
+    function getChunkObjects(cx, cy) {
+      const key = `${cx},${cy}`;
+      if (chunkObjectsCache.has(key)) return chunkObjectsCache.get(key);
+
+      const ox = cx * CHUNK_SIZE;
+      const oy = cy * CHUNK_SIZE;
+      const rand = chunkRng(cx, cy);
+      // Advance rng slightly so positions stay nice & distinct
+      rand(); rand();
+      const pond = getPondInChunk(cx, cy);
+      const inPond = (lx, ly, pad = 20) => {
+        if (!pond) return false;
+        const dx = (lx - pond.lx) / (pond.rx + pad);
+        const dy = (ly - pond.ly) / (pond.ry + pad);
+        return dx * dx + dy * dy < 1;
+      };
+
+      const objs = [];
+      // Harvestable Rocks (Stones)
+      const rockCount = 3 + Math.floor(rand() * 3);
+      for (let i = 0; i < rockCount; i++) {
+        const lx = 36 + rand() * (CHUNK_SIZE - 72);
+        const ly = 36 + rand() * (CHUNK_SIZE - 72);
+        const wx = ox + lx;
+        const wy = oy + ly;
+        if (Math.hypot(wx, wy) < 110) continue;
+        if (inPond(lx, ly, 22) || getDistToRoad(wx, wy) < 46) continue;
+        objs.push({
+          id: `r_${cx}_${cy}_${i}`,
+          type: "rock",
+          x: wx, y: wy,
+          r: 14 + rand() * 8,
+          rot: rand() * Math.PI,
+          maxHp: 3
+        });
+      }
+
+      // Harvestable Trees
+      const treeCount = 4 + Math.floor(rand() * 4);
+      for (let i = 0; i < treeCount; i++) {
+        const lx = 48 + rand() * (CHUNK_SIZE - 96);
+        const ly = 48 + rand() * (CHUNK_SIZE - 96);
+        const wx = ox + lx;
+        const wy = oy + ly;
+        if (Math.hypot(wx, wy) < 145) continue;
+        if (inPond(lx, ly, 38) || getDistToRoad(wx, wy) < 58) continue;
+        objs.push({
+          id: `t_${cx}_${cy}_${i}`,
+          type: "tree",
+          x: wx, y: wy,
+          r: 28 + rand() * 12,
+          seed: rand() * 100,
+          maxHp: 4
+        });
+      }
+
+      chunkObjectsCache.set(key, objs);
+      if (chunkObjectsCache.size > MAX_CACHED_CHUNKS * 2) {
+        chunkObjectsCache.delete(chunkObjectsCache.keys().next().value);
+      }
+      return objs;
+    }
+
+    // Offscreen ground chunk cache
+    const chunkCache = new Map();
     function getChunk(cx, cy) {
       const key = `${cx},${cy}`;
       if (chunkCache.has(key)) {
         const c = chunkCache.get(key);
-        // refresh LRU order
         chunkCache.delete(key);
         chunkCache.set(key, c);
         return c;
@@ -474,87 +651,56 @@
       const off = document.createElement("canvas");
       off.width = CHUNK_SIZE;
       off.height = CHUNK_SIZE;
-      const c = off.getContext("2d");
-
-      renderChunk(c, cx, cy);
+      renderChunkGround(off.getContext("2d"), cx, cy);
 
       chunkCache.set(key, off);
       if (chunkCache.size > MAX_CACHED_CHUNKS) {
-        const oldestKey = chunkCache.keys().next().value;
-        chunkCache.delete(oldestKey);
+        chunkCache.delete(chunkCache.keys().next().value);
       }
       return off;
     }
 
-    function getPondInChunk(cx, cy) {
-      // Spawn natural ponds in ~28% of chunks (away from origin spawn)
-      if (Math.abs(cx) === 0 && Math.abs(cy) === 0) return null;
-      const r = chunkRng(cx, cy);
-      if (r() > 0.28) return null;
-      const lx = 130 + r() * (CHUNK_SIZE - 260);
-      const ly = 130 + r() * (CHUNK_SIZE - 260);
-      const wx = cx * CHUNK_SIZE + lx;
-      const wy = cy * CHUNK_SIZE + ly;
-      if (getDistToRoad(wx, wy) < 95) return null;
-      return {
-        lx, ly,
-        rx: 46 + r() * 34,
-        ry: 34 + r() * 26,
-        rot: (r() - 0.5) * 0.6
-      };
-    }
-
-    function renderChunk(c, cx, cy) {
+    function renderChunkGround(c, cx, cy) {
       const ox = cx * CHUNK_SIZE;
       const oy = cy * CHUNK_SIZE;
       const rand = chunkRng(cx, cy);
 
-      // 1. Base meadow biome color (blended smoothly per chunk tile grid)
-      c.fillStyle = "#56963e";
-      c.fillRect(0, 0, CHUNK_SIZE, CHUNK_SIZE);
-
+      // Base meadow biome tiles (32px)
       const tile = 32;
       for (let ty = 0; ty < CHUNK_SIZE; ty += tile) {
         for (let tx = 0; tx < CHUNK_SIZE; tx += tile) {
-          const wx = ox + tx + tile * 0.5;
-          const wy = oy + ty + tile * 0.5;
-          const n = valueNoise(wx, wy, 0.0032, 11);
-          const n2 = valueNoise(wx, wy, 0.011, 29);
-          const v = n * 0.7 + n2 * 0.3;
-
-          if (v > 0.68) c.fillStyle = "#6db04d";      // sunlit meadow
-          else if (v > 0.52) c.fillStyle = "#5b9e41"; // lush grass
-          else if (v > 0.36) c.fillStyle = "#4b8a36"; // clover shade
-          else c.fillStyle = "#3f792f";               // deep moss grass
-
+          const n = valueNoise(ox + tx + 16, oy + ty + 16, 0.0032, 11);
+          if (n > 0.66) c.fillStyle = "#6db04d";
+          else if (n > 0.50) c.fillStyle = "#5b9e41";
+          else if (n > 0.34) c.fillStyle = "#4b8a36";
+          else c.fillStyle = "#3f792f";
           c.fillRect(tx, ty, tile + 0.5, tile + 0.5);
         }
       }
 
-      // 2. Soft organic grass patches
+      // Soft organic patches
       const patchColors = ["#77bb56", "#468033", "#68aa49", "#83c45f"];
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 14; i++) {
         c.save();
         c.translate(rand() * CHUNK_SIZE, rand() * CHUNK_SIZE);
         c.rotate(rand() * Math.PI);
         c.fillStyle = patchColors[Math.floor(rand() * patchColors.length)];
-        c.globalAlpha = 0.16 + rand() * 0.14;
+        c.globalAlpha = 0.16 + rand() * 0.12;
         c.beginPath();
-        c.ellipse(0, 0, 26 + rand() * 54, 18 + rand() * 38, 0, 0, Math.PI * 2);
+        c.ellipse(0, 0, 26 + rand() * 52, 18 + rand() * 34, 0, 0, Math.PI * 2);
         c.fill();
         c.restore();
       }
       c.globalAlpha = 1;
 
-      // 3. Winding infinite dirt roads (east-west & north-south)
-      function drawRoadSegment(horizontal) {
-        const layers = [
-          { col: "rgba(62, 46, 26, 0.24)", w: 72 },
+      // Winding dirt roads
+      function drawRoad(horizontal) {
+        [
+          { col: "rgba(62,46,26,0.22)", w: 72 },
           { col: "#b4905d", w: 60 },
           { col: "#cba772", w: 46 },
           { col: "#d9ba88", w: 22 }
-        ];
-        layers.forEach(layer => {
+        ].forEach(layer => {
           c.beginPath();
           c.strokeStyle = layer.col;
           c.lineWidth = layer.w;
@@ -563,74 +709,70 @@
           if (horizontal) {
             for (let lx = -16; lx <= CHUNK_SIZE + 16; lx += 16) {
               const ly = roadCenterY(ox + lx) - oy;
-              if (lx === -16) c.moveTo(lx, ly);
-              else c.lineTo(lx, ly);
+              lx === -16 ? c.moveTo(lx, ly) : c.lineTo(lx, ly);
             }
           } else {
             for (let ly = -16; ly <= CHUNK_SIZE + 16; ly += 16) {
               const lx = crossRoadCenterX(oy + ly) - ox;
-              if (ly === -16) c.moveTo(lx, ly);
-              else c.lineTo(lx, ly);
+              ly === -16 ? c.moveTo(lx, ly) : c.lineTo(lx, ly);
             }
           }
           c.stroke();
         });
       }
-      drawRoadSegment(true);
-      drawRoadSegment(false);
+      drawRoad(true);
+      drawRoad(false);
 
-      // Stepping stones along visible road inside chunk
-      for (let i = 0; i < 10; i++) {
+      // Stepping stones on road
+      for (let i = 0; i < 8; i++) {
         const lx = rand() * CHUNK_SIZE;
-        const ly = roadCenterY(ox + lx) - oy + (rand() - 0.5) * 26;
+        const ly = roadCenterY(ox + lx) - oy + (rand() - 0.5) * 24;
         if (ly >= -10 && ly <= CHUNK_SIZE + 10) {
-          drawStone(c, lx, ly, 5 + rand() * 6, rand() * Math.PI);
+          c.save();
+          c.translate(lx, ly);
+          c.rotate(rand() * Math.PI);
+          c.fillStyle = "rgba(0,0,0,0.16)";
+          c.beginPath(); c.ellipse(1.5, 2, 7, 5, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#989e98";
+          c.beginPath(); c.ellipse(0, 0, 6.5, 4.6, 0, 0, Math.PI * 2); c.fill();
+          c.restore();
         }
       }
 
-      // 4. Optional natural pond with lily pads & blossom
+      // Pond
       const pond = getPondInChunk(cx, cy);
       if (pond) {
         c.save();
         c.translate(pond.lx, pond.ly);
         c.rotate(pond.rot);
         c.fillStyle = "#8a7552";
-        c.beginPath();
-        c.ellipse(0, 0, pond.rx + 9, pond.ry + 7, 0, 0, Math.PI * 2);
-        c.fill();
-
+        c.beginPath(); c.ellipse(0, 0, pond.rx + 9, pond.ry + 7, 0, 0, Math.PI * 2); c.fill();
         const wg = c.createRadialGradient(-pond.rx * 0.2, -pond.ry * 0.2, 6, 0, 0, pond.rx);
         wg.addColorStop(0, "#63cada");
         wg.addColorStop(0.58, "#3999b0");
         wg.addColorStop(1, "#246980");
         c.fillStyle = wg;
-        c.beginPath();
-        c.ellipse(0, 0, pond.rx, pond.ry, 0, 0, Math.PI * 2);
-        c.fill();
-
+        c.beginPath(); c.ellipse(0, 0, pond.rx, pond.ry, 0, 0, Math.PI * 2); c.fill();
         c.strokeStyle = "rgba(255,255,255,0.28)";
         c.lineWidth = 2.5;
-        c.beginPath();
-        c.ellipse(-pond.rx * 0.14, -pond.ry * 0.12, pond.rx * 0.62, pond.ry * 0.5, 0, 0.3, 2.2);
-        c.stroke();
-
+        c.beginPath(); c.ellipse(-pond.rx * 0.14, -pond.ry * 0.12, pond.rx * 0.62, pond.ry * 0.5, 0, 0.3, 2.2); c.stroke();
         drawLilyPad(c, pond.rx * 0.28, -pond.ry * 0.18, 12, 0.6);
         drawLilyPad(c, -pond.rx * 0.3, pond.ry * 0.2, 9, 2.1);
         c.restore();
       }
 
-      const inPond = (lx, ly, pad = 16) => {
+      const inPond = (lx, ly, pad = 14) => {
         if (!pond) return false;
         const dx = (lx - pond.lx) / (pond.rx + pad);
         const dy = (ly - pond.ly) / (pond.ry + pad);
         return dx * dx + dy * dy < 1;
       };
 
-      // 5. Grass tufts
+      // Grass tufts
       c.strokeStyle = "#2d5d21";
       c.lineWidth = 1.8;
       c.lineCap = "round";
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 36; i++) {
         const lx = rand() * CHUNK_SIZE;
         const ly = rand() * CHUNK_SIZE;
         if (inPond(lx, ly, 10) || getDistToRoad(ox + lx, oy + ly) < 34) continue;
@@ -641,82 +783,23 @@
         c.stroke();
       }
 
-      // 6. Wildflowers & tiny mushrooms
+      // Wildflowers
       const flowerColors = ["#fff4b8", "#ffffff", "#ffadc6", "#ffd166", "#c7e7ff"];
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 20; i++) {
         const lx = rand() * CHUNK_SIZE;
         const ly = rand() * CHUNK_SIZE;
         if (inPond(lx, ly, 14) || getDistToRoad(ox + lx, oy + ly) < 36) continue;
-        if (rand() < 0.15) {
-          // Red toadstool mushroom
-          c.fillStyle = "#efe6d5";
-          c.fillRect(lx - 1.5, ly, 3, 4);
-          c.fillStyle = "#d94f3d";
+        const col = flowerColors[Math.floor(rand() * flowerColors.length)];
+        c.fillStyle = col;
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
           c.beginPath();
-          c.arc(lx, ly, 4.2, Math.PI, 0);
-          c.fill();
-          c.fillStyle = "#fff";
-          c.fillRect(lx - 2, ly - 2.6, 1.4, 1.4);
-          c.fillRect(lx + 1, ly - 2, 1.2, 1.2);
-        } else {
-          const col = flowerColors[Math.floor(rand() * flowerColors.length)];
-          c.fillStyle = col;
-          for (let p = 0; p < 5; p++) {
-            const a = (p / 5) * Math.PI * 2;
-            c.beginPath();
-            c.arc(lx + Math.cos(a) * 3, fyOffset(ly, a, 3), 2, 0, Math.PI * 2);
-            c.fill();
-          }
-          c.fillStyle = "#f2b705";
-          c.beginPath();
-          c.arc(lx, ly, 1.6, 0, Math.PI * 2);
+          c.arc(lx + Math.cos(a) * 3, ly + Math.sin(a) * 3, 2, 0, Math.PI * 2);
           c.fill();
         }
+        c.fillStyle = "#f2b705";
+        c.beginPath(); c.arc(lx, ly, 1.5, 0, Math.PI * 2); c.fill();
       }
-
-      // 7. Mossy rocks & bushes
-      for (let i = 0; i < 5; i++) {
-        const lx = 30 + rand() * (CHUNK_SIZE - 60);
-        const ly = 30 + rand() * (CHUNK_SIZE - 60);
-        if (inPond(lx, ly, 18) || getDistToRoad(ox + lx, oy + ly) < 42) continue;
-        if (rand() < 0.5) drawRock(c, lx, ly, 10 + rand() * 9, rand() * Math.PI);
-        else drawBush(c, lx, ly, 11 + rand() * 8, rand);
-      }
-
-      // 8. Soft-shaded trees (avoiding roads & spawn area)
-      const treeCount = 4 + Math.floor(rand() * 5);
-      for (let i = 0; i < treeCount; i++) {
-        const lx = 44 + rand() * (CHUNK_SIZE - 88);
-        const ly = 44 + rand() * (CHUNK_SIZE - 88);
-        const wx = ox + lx;
-        const wy = oy + ly;
-        if (Math.hypot(wx, wy) < 140) continue; // keep spawn clearing open
-        if (inPond(lx, ly, 36) || getDistToRoad(wx, wy) < 58) continue;
-        drawTree(c, lx, ly, 26 + rand() * 14, rand);
-      }
-    }
-
-    function fyOffset(ly, a, d) {
-      return ly + Math.sin(a) * d;
-    }
-
-    function drawStone(c, x, y, r, rot) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(rot);
-      c.fillStyle = "rgba(0,0,0,0.16)";
-      c.beginPath();
-      c.ellipse(1.5, 2, r * 1.15, r * 0.8, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#989e98";
-      c.beginPath();
-      c.ellipse(0, 0, r * 1.1, r * 0.78, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "rgba(255,255,255,0.22)";
-      c.beginPath();
-      c.ellipse(-r * 0.25, -r * 0.2, r * 0.45, r * 0.24, 0, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
     }
 
     function drawLilyPad(c, x, y, r, rot) {
@@ -724,95 +807,275 @@
       c.translate(x, y);
       c.rotate(rot);
       c.fillStyle = "rgba(0,40,50,0.25)";
-      c.beginPath();
-      c.arc(2, 2, r, 0.25, Math.PI * 2 - 0.25);
-      c.lineTo(0, 0);
-      c.fill();
+      c.beginPath(); c.arc(2, 2, r, 0.25, Math.PI * 2 - 0.25); c.lineTo(0, 0); c.fill();
       c.fillStyle = "#4fa846";
-      c.beginPath();
-      c.arc(0, 0, r, 0.25, Math.PI * 2 - 0.25);
-      c.lineTo(0, 0);
-      c.fill();
+      c.beginPath(); c.arc(0, 0, r, 0.25, Math.PI * 2 - 0.25); c.lineTo(0, 0); c.fill();
       if (r > 10) {
         c.fillStyle = "#ffbfd3";
-        c.beginPath();
-        c.arc(-2, -2, 3, 0, Math.PI * 2);
-        c.fill();
+        c.beginPath(); c.arc(-2, -2, 3, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#ffe066";
-        c.beginPath();
-        c.arc(-2, -2, 1.3, 0, Math.PI * 2);
-        c.fill();
+        c.beginPath(); c.arc(-2, -2, 1.3, 0, Math.PI * 2); c.fill();
       }
       c.restore();
     }
 
-    function drawRock(c, x, y, r, rot) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(rot);
-      c.fillStyle = "rgba(18, 35, 16, 0.34)";
-      c.beginPath();
-      c.ellipse(3, 4, r * 1.1, r * 0.78, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#7a827d";
-      c.beginPath();
-      c.ellipse(0, 0, r * 1.05, r * 0.78, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#9aa39d";
-      c.beginPath();
-      c.ellipse(-r * 0.2, -r * 0.18, r * 0.58, r * 0.38, -0.2, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-    }
+    function drawRockNode(obj, sx, sy) {
+      const shake = nodeShake.get(obj.id) || 0;
+      const ox = shake > 0 ? Math.sin(shake * 55) * 4 : 0;
 
-    function drawBush(c, x, y, r, rand) {
-      c.save();
-      c.translate(x, y);
-      c.fillStyle = "rgba(15, 32, 12, 0.3)";
-      c.beginPath();
-      c.ellipse(3, 5, r * 1.1, r * 0.85, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#2d6b2e";
-      c.beginPath();
-      c.arc(0, 0, r, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#41913b";
-      c.beginPath();
-      c.arc(-r * 0.25, -r * 0.2, r * 0.65, 0, Math.PI * 2);
-      c.fill();
-      if (rand() < 0.5) {
-        c.fillStyle = "#ff6b6b";
-        c.beginPath(); c.arc(3, -2, 2, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.arc(-4, 3, 1.8, 0, Math.PI * 2); c.fill();
+      ctx.save();
+      ctx.translate(sx + ox, sy);
+      ctx.rotate(obj.rot);
+
+      ctx.fillStyle = "rgba(18, 35, 16, 0.34)";
+      ctx.beginPath(); ctx.ellipse(3, 5, obj.r * 1.12, obj.r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#7a827d";
+      ctx.beginPath(); ctx.ellipse(0, 0, obj.r * 1.05, obj.r * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#9aa39d";
+      ctx.beginPath(); ctx.ellipse(-obj.r * 0.2, -obj.r * 0.18, obj.r * 0.58, obj.r * 0.38, -0.2, 0, Math.PI * 2); ctx.fill();
+
+      // Cracks if damaged
+      const hp = nodeHp.get(obj.id);
+      if (hp !== undefined && hp < obj.maxHp) {
+        ctx.strokeStyle = "#363b38";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -3); ctx.lineTo(2, 2); ctx.lineTo(6, -2);
+        if (hp === 1) { ctx.moveTo(2, 2); ctx.lineTo(0, 8); }
+        ctx.stroke();
       }
-      c.restore();
+      ctx.restore();
     }
 
-    function drawTree(c, x, y, r, rand) {
-      c.save();
-      c.translate(x, y);
-      c.fillStyle = "rgba(14, 30, 12, 0.3)";
-      c.beginPath();
-      c.ellipse(8, 10, r * 1.05, r * 0.9, 0, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "#255727";
-      c.beginPath();
-      c.arc(0, 0, r, 0, Math.PI * 2);
-      c.fill();
+    function drawTreeNode(obj, sx, sy) {
+      const shake = nodeShake.get(obj.id) || 0;
+      const ox = shake > 0 ? Math.sin(shake * 55) * 5 : 0;
+      const r = obj.r;
+
+      ctx.save();
+      ctx.translate(sx + ox, sy);
+
+      // Soft shadow
+      ctx.fillStyle = "rgba(14, 30, 12, 0.3)";
+      ctx.beginPath(); ctx.ellipse(8, 10, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Trunk hint underneath
+      ctx.fillStyle = "#5c3d24";
+      ctx.beginPath(); ctx.arc(0, 4, r * 0.25, 0, Math.PI * 2); ctx.fill();
+
+      // Canopy base
+      ctx.fillStyle = "#255727";
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
       const shades = ["#2f6f31", "#3e873a", "#4fa044"];
       for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + rand() * 0.4;
-        c.fillStyle = shades[i % shades.length];
-        c.beginPath();
-        c.arc(Math.cos(a) * r * 0.38 - 1.5, Math.sin(a) * r * 0.38 - 1.5, r * 0.52, 0, Math.PI * 2);
-        c.fill();
+        const a = (i / 5) * Math.PI * 2 + (obj.seed % 1);
+        ctx.fillStyle = shades[i % shades.length];
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * r * 0.38 - 1.5, Math.sin(a) * r * 0.38 - 1.5, r * 0.52, 0, Math.PI * 2);
+        ctx.fill();
       }
-      c.fillStyle = "rgba(170, 230, 120, 0.28)";
-      c.beginPath();
-      c.arc(-r * 0.25, -r * 0.25, r * 0.42, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
+
+      ctx.fillStyle = "rgba(170, 230, 120, 0.28)";
+      ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.25, r * 0.42, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
     }
+
+    // Offscreen-cached Minimap (only re-renders when player moves > 32px)
+    const MM_SIZE = 136;
+    const MM_WORLD_SPAN = 2600;
+    const mmCanvas = document.createElement("canvas");
+    mmCanvas.width = MM_SIZE;
+    mmCanvas.height = MM_SIZE;
+    const mmCtx = mmCanvas.getContext("2d");
+    let mmLastX = Infinity;
+    let mmLastY = Infinity;
+
+    function updateMinimapCache(cx, cy) {
+      if (Math.hypot(cx - mmLastX, cy - mmLastY) < 32) return;
+      mmLastX = cx;
+      mmLastY = cy;
+
+      const scale = MM_SIZE / MM_WORLD_SPAN;
+      mmCtx.fillStyle = "#3f792f";
+      mmCtx.fillRect(0, 0, MM_SIZE, MM_SIZE);
+
+      const step = 6;
+      for (let py = 0; py < MM_SIZE; py += step) {
+        for (let px = 0; px < MM_SIZE; px += step) {
+          const wx = cx + (px - MM_SIZE / 2) / scale;
+          const wy = cy + (py - MM_SIZE / 2) / scale;
+          if (getDistToRoad(wx, wy) < 52) {
+            mmCtx.fillStyle = "#cca872";
+            mmCtx.fillRect(px, py, step, step);
+          } else {
+            const n = valueNoise(wx, wy, 0.0032, 11);
+            if (n > 0.64) {
+              mmCtx.fillStyle = "#62a646";
+              mmCtx.fillRect(px, py, step, step);
+            } else if (n < 0.36) {
+              mmCtx.fillStyle = "#356827";
+              mmCtx.fillRect(px, py, step, step);
+            }
+          }
+        }
+      }
+
+      // Draw ponds on cached minimap
+      const startCx = Math.floor((cx - MM_WORLD_SPAN / 2) / CHUNK_SIZE);
+      const endCx = Math.floor((cx + MM_WORLD_SPAN / 2) / CHUNK_SIZE);
+      const startCy = Math.floor((cy - MM_WORLD_SPAN / 2) / CHUNK_SIZE);
+      const endCy = Math.floor((cy + MM_WORLD_SPAN / 2) / CHUNK_SIZE);
+      mmCtx.fillStyle = "#3ea8c2";
+      for (let ccy = startCy; ccy <= endCy; ccy++) {
+        for (let ccx = startCx; ccx <= endCx; ccx++) {
+          const pond = getPondInChunk(ccx, ccy);
+          if (!pond) continue;
+          const wx = ccx * CHUNK_SIZE + pond.lx;
+          const wy = ccy * CHUNK_SIZE + pond.ly;
+          const px = MM_SIZE / 2 + (wx - cx) * scale;
+          const py = MM_SIZE / 2 + (wy - cy) * scale;
+          mmCtx.beginPath();
+          mmCtx.ellipse(px, py, Math.max(2.5, pond.rx * scale), Math.max(2, pond.ry * scale), pond.rot, 0, Math.PI * 2);
+          mmCtx.fill();
+        }
+      }
+    }
+
+    function drawMinimap(localPlayer, remotePlayer) {
+      const pad = 16;
+      const mx = width - MM_SIZE - pad;
+      const my = pad;
+      const scale = MM_SIZE / MM_WORLD_SPAN;
+
+      updateMinimapCache(localPlayer.x, localPlayer.y);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 14);
+      ctx.clip();
+
+      // Blit cached map aligned with sub-tile offset for silky smoothness
+      const offX = (mmLastX - localPlayer.x) * scale;
+      const offY = (mmLastY - localPlayer.y) * scale;
+      ctx.drawImage(mmCanvas, mx + offX, my + offY);
+
+      // Remote player dot
+      const rdx = (remotePlayer.x - localPlayer.x) * scale;
+      const rdy = (remotePlayer.y - localPlayer.y) * scale;
+      const half = MM_SIZE / 2 - 8;
+      const rpx = mx + MM_SIZE / 2 + clamp(rdx, -half, half);
+      const rpy = my + MM_SIZE / 2 + clamp(rdy, -half, half);
+
+      ctx.fillStyle = role === "p1" ? "#45d1f0" : "#ffd24a";
+      ctx.strokeStyle = "#111f14";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(rpx, rpy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Local player dot
+      ctx.fillStyle = role === "p1" ? "#ffd24a" : "#45d1f0";
+      ctx.beginPath(); ctx.arc(mx + MM_SIZE / 2, my + MM_SIZE / 2, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 14);
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 3. TOOL SWINGING, MINING, CHOPPING & PARTICLES
+    // =========================================================================
+    function spawnChips(wx, wy, color, count = 6) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * 95;
+        particles.push({
+          type: "chip",
+          x: wx, y: wy,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 20,
+          life: 0.35 + Math.random() * 0.25,
+          maxLife: 0.55,
+          color,
+          size: 3 + Math.random() * 3
+        });
+      }
+    }
+
+    function spawnFloatingText(wx, wy, text, color) {
+      particles.push({
+        type: "text",
+        x: wx, y: wy - 10,
+        vx: 0, vy: -38,
+        life: 0.9, maxLife: 0.9,
+        text, color
+      });
+    }
+
+    function triggerSwing() {
+      const localPlayer = role === "p1" ? players.p1 : players.p2;
+      if (localPlayer.swingTime > 0) return;
+
+      localPlayer.swingTime = SWING_DURATION;
+      const item = inventory[selectedSlot];
+      if (!item) return;
+
+      // Hit point slightly in front of player
+      const hx = localPlayer.x + Math.cos(localPlayer.angle) * 38;
+      const hy = localPlayer.y + Math.sin(localPlayer.angle) * 38;
+
+      if (item.id === "pickaxe" || item.id === "axe") {
+        const targetType = item.id === "pickaxe" ? "rock" : "tree";
+        const pcx = Math.floor(hx / CHUNK_SIZE);
+        const pcy = Math.floor(hy / CHUNK_SIZE);
+
+        for (let cy = pcy - 1; cy <= pcy + 1; cy++) {
+          for (let cx = pcx - 1; cx <= pcx + 1; cx++) {
+            const objs = getChunkObjects(cx, cy);
+            for (const obj of objs) {
+              if (obj.type !== targetType || brokenNodes.has(obj.id)) continue;
+              if (Math.hypot(obj.x - hx, obj.y - hy) < obj.r + 24) {
+                const hp = (nodeHp.get(obj.id) ?? obj.maxHp) - 1;
+                nodeHp.set(obj.id, hp);
+                nodeShake.set(obj.id, 0.22);
+
+                if (targetType === "rock") {
+                  spawnChips(obj.x, obj.y, "#9aa39d", 7);
+                } else {
+                  spawnChips(obj.x, obj.y, "#6e472b", 6);
+                  spawnChips(obj.x, obj.y, "#4fa044", 5);
+                }
+
+                if (hp <= 0) {
+                  brokenNodes.add(obj.id);
+                  const invItem = inventory.find(i => i && i.id === (targetType === "rock" ? "stone" : "wood"));
+                  if (invItem) {
+                    invItem.count += 1;
+                    renderHotbar();
+                  }
+                  spawnFloatingText(obj.x, obj.y, targetType === "rock" ? "+1 STONE" : "+1 WOOD", "#fff6b3");
+                  if (chatChannel && chatChannel.readyState === "open") {
+                    chatChannel.send(JSON.stringify({ type: "break", id: obj.id }));
+                  }
+                }
+                return; // hit 1 node per swing
+              }
+            }
+          }
+        }
+      }
+      // Sword (slot 3): visual swing ready for future combat mechanics
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      if (!lobbyOverlay.classList.contains("hidden")) return;
+      if (e.button === 0) triggerSwing();
+    });
 
     function resize() {
       width = window.innerWidth;
@@ -825,7 +1088,7 @@
     window.addEventListener("resize", resize);
 
     // =========================================================================
-    // 3. INPUT HANDLING
+    // 4. INPUT HANDLING
     // =========================================================================
     const keys = new Set();
     window.addEventListener("keydown", (e) => {
@@ -843,6 +1106,17 @@
       }
       if (document.activeElement === chatInput) return;
 
+      if (e.key >= "1" && e.key <= "8") {
+        selectSlot(parseInt(e.key, 10) - 1);
+        return;
+      }
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        triggerSwing();
+        return;
+      }
+
       const k = e.key.toLowerCase();
       if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
         e.preventDefault();
@@ -851,9 +1125,13 @@
     });
     window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
     window.addEventListener("blur", () => keys.clear());
+    window.addEventListener("wheel", (e) => {
+      if (document.activeElement === chatInput) return;
+      selectSlot((selectedSlot + (e.deltaY > 0 ? 1 : -1) + 8) % 8);
+    }, { passive: true });
 
     // =========================================================================
-    // 4. CHAT SYSTEM
+    // 5. CHAT SYSTEM
     // =========================================================================
     function addChatMessage(senderRole, text) {
       const clean = text.trim().slice(0, 140);
@@ -882,12 +1160,12 @@
       if (!text) return;
       addChatMessage(role, text);
       if (chatChannel && chatChannel.readyState === "open") {
-        chatChannel.send(JSON.stringify({ text }));
+        chatChannel.send(JSON.stringify({ type: "chat", text }));
       }
     });
 
     // =========================================================================
-    // 5. FIREBASE REST + SSE SIGNALING & DUAL WEBRTC CHANNELS
+    // 6. FIREBASE REST + SSE SIGNALING & WEBRTC
     // =========================================================================
     function generateCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -902,18 +1180,14 @@
 
     async function fbSet(room, path, data) {
       const res = await fetch(roomUrl(room, path), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
       });
       if (!res.ok) throw new Error(`Firebase write failed (${res.status}). Check DB rules.`);
     }
 
     async function fbPush(room, path, data) {
       const res = await fetch(roomUrl(room, path), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
       });
       if (!res.ok) throw new Error(`Firebase push failed (${res.status}). Check DB rules.`);
     }
@@ -923,28 +1197,21 @@
       signalStream = new EventSource(roomUrl(room, path));
       const handleEvent = (e) => {
         if (!e.data || e.data === "null") return;
-        try {
-          onUpdate(JSON.parse(e.data));
-        } catch {}
+        try { onUpdate(JSON.parse(e.data)); } catch {}
       };
       signalStream.addEventListener("put", handleEvent);
       signalStream.addEventListener("patch", handleEvent);
     }
 
     function closeSignaling() {
-      if (signalStream) {
-        signalStream.close();
-        signalStream = null;
-      }
+      if (signalStream) { signalStream.close(); signalStream = null; }
     }
 
     async function flushIceQueue() {
       if (!peerConnection || !peerConnection.remoteDescription) return;
       while (pendingIceCandidates.length > 0) {
         const cand = pendingIceCandidates.shift();
-        try {
-          await peerConnection.addIceCandidate(new RTCIceCandidate(cand));
-        } catch {}
+        try { await peerConnection.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
       }
     }
 
@@ -970,12 +1237,16 @@
       };
       moveChannel.onmessage = (event) => {
         try {
-          const data = JSON.parse(event.data);
+          const d = JSON.parse(event.data);
           const remote = role === "p1" ? players.p2 : players.p1;
-          remote.targetX = data.x;
-          remote.targetY = data.y;
-          remote.targetAngle = data.a;
-          remote.moving = data.m;
+          remote.targetX = d[0];
+          remote.targetY = d[1];
+          remote.targetAngle = d[2];
+          remote.moving = d[3] === 1;
+          remote.slot = d[4] || 0;
+          if (d[5] === 1 && remote.swingTime <= 0.05) {
+            remote.swingTime = SWING_DURATION;
+          }
         } catch {}
       };
       moveChannel.onclose = () => resetLobby("Peer disconnected.");
@@ -986,7 +1257,11 @@
       chatChannel.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          addChatMessage(role === "p1" ? "p2" : "p1", data.text);
+          if (data.type === "break") {
+            brokenNodes.add(data.id);
+          } else {
+            addChatMessage(role === "p1" ? "p2" : "p1", data.text);
+          }
         } catch {}
       };
     }
@@ -1131,47 +1406,52 @@
     });
 
     // =========================================================================
-    // 6. CHARACTER, SPEECH BUBBLES & MINIMAP RENDERING
+    // 7. CHARACTER, HELD TOOL & SPEECH BUBBLE RENDERING
     // =========================================================================
-    function drawSpeechBubble(p, sx, sy) {
-      if (!p.chatText || p.chatTimer <= 0) return;
-      const alpha = p.chatTimer < 0.7 ? p.chatTimer / 0.7 : 1;
+    function drawHeldTool(p, swingOffset) {
+      const item = inventory[p.slot];
+      if (!item || (item.id !== "pickaxe" && item.id !== "axe" && item.id !== "sword")) return;
+
       ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.translate(10, 11);
+      ctx.rotate(-0.4 + swingOffset);
 
-      const text = p.chatText.length > 48 ? p.chatText.slice(0, 45) + "…" : p.chatText;
-      const bw = Math.min(180, ctx.measureText(text).width + 20);
-      const bh = 25;
-      const bx = sx - bw / 2;
-      const by = sy - 54;
+      if (item.id === "pickaxe") {
+        ctx.fillStyle = "#7a5131";
+        ctx.fillRect(0, -2, 22, 4);
+        ctx.fillStyle = "#70d6ff";
+        ctx.fillRect(16, -10, 4, 20);
+        ctx.fillStyle = "#d9f5ff";
+        ctx.fillRect(19, -8, 2, 16);
+      } else if (item.id === "axe") {
+        ctx.fillStyle = "#7a5131";
+        ctx.fillRect(0, -2, 20, 4);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(13, -1, 7, 10);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(18, 1, 2, 8);
+      } else if (item.id === "sword") {
+        ctx.fillStyle = "#f2c94c";
+        ctx.fillRect(3, -5, 3, 10);
+        ctx.fillStyle = "#dce5f2";
+        ctx.fillRect(6, -2.5, 19, 5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(23, -1.5, 4, 3);
+      }
 
-      ctx.fillStyle = "rgba(255,255,255,0.95)";
-      ctx.strokeStyle = "rgba(25,38,28,0.28)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#1c241d";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, sx, by + bh / 2 + 0.5, bw - 10);
       ctx.restore();
     }
 
     function drawCharacter(p, sx, sy) {
-      const bob = p.moving ? Math.sin(p.walkTime * 11) * 2.1 : Math.sin(p.walkTime * 2.5) * 0.6;
+      const bob = p.moving ? Math.sin(p.walkTime * 11) * 2 : Math.sin(p.walkTime * 2.5) * 0.5;
       const swing = p.moving ? Math.sin(p.walkTime * 11) * 6 : 0;
+      const toolSwing = p.swingTime > 0 ? Math.sin((1 - p.swingTime / SWING_DURATION) * Math.PI) * 1.45 : 0;
 
       ctx.save();
       ctx.translate(sx, sy);
 
       ctx.fillStyle = "rgba(15, 32, 14, 0.36)";
-      ctx.beginPath();
-      ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.rotate(p.angle);
       ctx.translate(0, -bob * 0.45);
@@ -1183,6 +1463,8 @@
       ctx.fillStyle = p.colors.skin;
       ctx.beginPath(); ctx.arc(swing * 0.7 + 4, -13, 4.2, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(-swing * 0.7 + 4, 13, 4.2, 0, Math.PI * 2); ctx.fill();
+
+      drawHeldTool(p, toolSwing);
 
       ctx.fillStyle = "#6e472b";
       ctx.beginPath(); ctx.roundRect(-14, -9, 9, 18, 4); ctx.fill();
@@ -1210,100 +1492,33 @@
       ctx.restore();
     }
 
-    function drawMinimap(localPlayer, remotePlayer) {
-      const size = 132;
-      const pad = 16;
-      const mx = width - size - pad;
-      const my = pad;
-      const worldSpan = 2600; // world units shown across minimap
-      const scale = size / worldSpan;
-
+    function drawSpeechBubble(p, sx, sy) {
+      if (!p.chatText || p.chatTimer <= 0) return;
+      const alpha = p.chatTimer < 0.7 ? p.chatTimer / 0.7 : 1;
       ctx.save();
-      // Clip rounded square
-      ctx.beginPath();
-      ctx.roundRect(mx, my, size, size, 12);
-      ctx.fillStyle = "#3f792f";
-      ctx.fill();
-      ctx.clip();
-
-      // Sample terrain biomes lightly for minimap roads & ponds
-      const step = 12;
-      for (let py = 0; py < size; py += step) {
-        for (let px = 0; px < size; px += step) {
-          const wx = localPlayer.x + (px - size / 2) / scale;
-          const wy = localPlayer.y + (py - size / 2) / scale;
-          if (getDistToRoad(wx, wy) < 55) {
-            ctx.fillStyle = "#c9a570";
-            ctx.fillRect(mx + px, my + py, step + 0.5, step + 0.5);
-          } else {
-            const n = valueNoise(wx, wy, 0.0032, 11);
-            if (n > 0.65) {
-              ctx.fillStyle = "#62a646";
-              ctx.fillRect(mx + px, my + py, step + 0.5, step + 0.5);
-            }
-          }
-        }
-      }
-
-      // Draw nearby ponds on minimap
-      const startCx = Math.floor((localPlayer.x - worldSpan / 2) / CHUNK_SIZE);
-      const endCx = Math.floor((localPlayer.x + worldSpan / 2) / CHUNK_SIZE);
-      const startCy = Math.floor((localPlayer.y - worldSpan / 2) / CHUNK_SIZE);
-      const endCy = Math.floor((localPlayer.y + worldSpan / 2) / CHUNK_SIZE);
-      ctx.fillStyle = "#3da6be";
-      for (let cy = startCy; cy <= endCy; cy++) {
-        for (let cx = startCx; cx <= endCx; cx++) {
-          const pond = getPondInChunk(cx, cy);
-          if (!pond) continue;
-          const wx = cx * CHUNK_SIZE + pond.lx;
-          const wy = cy * CHUNK_SIZE + pond.ly;
-          const px = mx + size / 2 + (wx - localPlayer.x) * scale;
-          const py = my + size / 2 + (wy - localPlayer.y) * scale;
-          ctx.beginPath();
-          ctx.ellipse(px, py, Math.max(2.5, pond.rx * scale), Math.max(2, pond.ry * scale), pond.rot, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Remote player dot (clamped to rim if far away)
-      const rdx = (remotePlayer.x - localPlayer.x) * scale;
-      const rdy = (remotePlayer.y - localPlayer.y) * scale;
-      const half = size / 2 - 7;
-      const rpx = mx + size / 2 + Math.max(-half, Math.min(half, rdx));
-      const rpy = my + size / 2 + Math.max(-half, Math.min(half, rdy));
-
-      ctx.fillStyle = role === "p1" ? "#45d1f0" : "#ffd24a";
-      ctx.strokeStyle = "#122115";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(rpx, rpy, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Local player dot in center
-      ctx.fillStyle = role === "p1" ? "#ffd24a" : "#45d1f0";
-      ctx.beginPath();
-      ctx.arc(mx + size / 2, my + size / 2, 4.6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
+      ctx.globalAlpha = alpha;
+      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      const text = p.chatText.length > 48 ? p.chatText.slice(0, 45) + "…" : p.chatText;
+      const bw = Math.min(180, ctx.measureText(text).width + 20);
+      const bh = 25;
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.strokeStyle = "rgba(25,38,28,0.28)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(sx - bw / 2, sy - 54, bw, bh, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1c241d";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, sx, sy - 41, bw - 10);
       ctx.restore();
-
-      // Crisp border
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(mx, my, size, size, 12);
-      ctx.stroke();
     }
 
     // =========================================================================
-    // 7. MAIN LOOP (Smooth Interpolation & Chunk Blitting)
+    // 8. MAIN LOOP
     // =========================================================================
     let lastTime = performance.now();
 
     function lerpAngle(a, b, t) {
-      let diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const diff = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       return a + diff * t;
     }
 
@@ -1318,6 +1533,8 @@
         p.moving = false;
       }
       p.walkTime += dt;
+      p.slot = selectedSlot;
+      if (p.swingTime > 0) p.swingTime = Math.max(0, p.swingTime - dt);
     }
 
     function loop(now) {
@@ -1341,23 +1558,24 @@
 
       if (isConnected) {
         updateLocalPlayer(localPlayer, wasdX || arrX, wasdY || arrY, dt);
-
-        // Smoothly interpolate remote player to eliminate stutter
         const smooth = 1 - Math.exp(-16 * dt);
         remotePlayer.x += (remotePlayer.targetX - remotePlayer.x) * smooth;
         remotePlayer.y += (remotePlayer.targetY - remotePlayer.y) * smooth;
         remotePlayer.angle = lerpAngle(remotePlayer.angle, remotePlayer.targetAngle, smooth);
         remotePlayer.walkTime += dt;
+        if (remotePlayer.swingTime > 0) remotePlayer.swingTime = Math.max(0, remotePlayer.swingTime - dt);
 
-        // Send movement at ~30Hz on unreliable channel
-        if (moveChannel && moveChannel.readyState === "open" && now - lastSendTime > 33) {
+        // Compact 25Hz array packet for zero-stutter movement
+        if (moveChannel && moveChannel.readyState === "open" && now - lastSendTime > 40) {
           lastSendTime = now;
-          moveChannel.send(JSON.stringify({
-            x: Math.round(localPlayer.x),
-            y: Math.round(localPlayer.y),
-            a: Math.round(localPlayer.angle * 100) / 100,
-            m: localPlayer.moving
-          }));
+          moveChannel.send(JSON.stringify([
+            Math.round(localPlayer.x),
+            Math.round(localPlayer.y),
+            Math.round(localPlayer.angle * 100) / 100,
+            localPlayer.moving ? 1 : 0,
+            localPlayer.slot,
+            localPlayer.swingTime > SWING_DURATION * 0.7 ? 1 : 0
+          ]));
         }
       } else {
         updateLocalPlayer(players.p1, wasdX, wasdY, dt);
@@ -1367,13 +1585,18 @@
       if (players.p1.chatTimer > 0) players.p1.chatTimer = Math.max(0, players.p1.chatTimer - dt);
       if (players.p2.chatTimer > 0) players.p2.chatTimer = Math.max(0, players.p2.chatTimer - dt);
 
-      // Smooth camera tracking local player
-      const camTargetX = localPlayer.x - width / 2;
-      const camTargetY = localPlayer.y - height / 2;
-      camera.x += (camTargetX - camera.x) * (1 - Math.exp(-12 * dt));
-      camera.y += (camTargetY - camera.y) * (1 - Math.exp(-12 * dt));
+      // Update node shake timers
+      for (const [id, t] of nodeShake.entries()) {
+        if (t - dt <= 0) nodeShake.delete(id);
+        else nodeShake.set(id, t - dt);
+      }
 
-      // Draw visible infinite terrain chunks
+      // Smooth camera
+      const camSmooth = 1 - Math.exp(-14 * dt);
+      camera.x += (localPlayer.x - width / 2 - camera.x) * camSmooth;
+      camera.y += (localPlayer.y - height / 2 - camera.y) * camSmooth;
+
+      // 1. Draw cached infinite ground chunks
       const startCx = Math.floor(camera.x / CHUNK_SIZE);
       const endCx = Math.floor((camera.x + width) / CHUNK_SIZE);
       const startCy = Math.floor(camera.y / CHUNK_SIZE);
@@ -1381,22 +1604,76 @@
 
       for (let cy = startCy; cy <= endCy; cy++) {
         for (let cx = startCx; cx <= endCx; cx++) {
-          const chunk = getChunk(cx, cy);
-          ctx.drawImage(chunk, Math.round(cx * CHUNK_SIZE - camera.x), Math.round(cy * CHUNK_SIZE - camera.y));
+          ctx.drawImage(getChunk(cx, cy), Math.round(cx * CHUNK_SIZE - camera.x), Math.round(cy * CHUNK_SIZE - camera.y));
         }
       }
 
-      // Draw depth-sorted players + speech bubbles
-      const ordered = [players.p1, players.p2].sort((a, b) => a.y - b.y);
-      ordered.forEach(p => drawCharacter(p, p.x - camera.x, p.y - camera.y));
-      ordered.forEach(p => drawSpeechBubble(p, p.x - camera.x, p.y - camera.y));
+      // 2. Collect visible rocks & trees and draw players depth-sorted with them
+      const visibleDraw = [
+        { y: players.p1.y, kind: "player", p: players.p1 },
+        { y: players.p2.y, kind: "player", p: players.p2 }
+      ];
 
-      // Draw minimap
+      for (let cy = startCy; cy <= endCy; cy++) {
+        for (let cx = startCx; cx <= endCx; cx++) {
+          const objs = getChunkObjects(cx, cy);
+          for (const obj of objs) {
+            if (brokenNodes.has(obj.id)) continue;
+            visibleDraw.push({ y: obj.y, kind: obj.type, obj });
+          }
+        }
+      }
+
+      visibleDraw.sort((a, b) => a.y - b.y);
+      for (const item of visibleDraw) {
+        if (item.kind === "player") {
+          drawCharacter(item.p, item.p.x - camera.x, item.p.y - camera.y);
+        } else if (item.kind === "rock") {
+          drawRockNode(item.obj, item.obj.x - camera.x, item.obj.y - camera.y);
+        } else {
+          drawTreeNode(item.obj, item.obj.x - camera.x, item.obj.y - camera.y);
+        }
+      }
+
+      // 3. Speech bubbles
+      drawSpeechBubble(players.p1, players.p1.x - camera.x, players.p1.y - camera.y);
+      drawSpeechBubble(players.p2, players.p2.x - camera.x, players.p2.y - camera.y);
+
+      // 4. Particles & floating pixel "+1 STONE / +1 WOOD" text
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        const sx = pt.x - camera.x;
+        const sy = pt.y - camera.y;
+        const alpha = pt.life / pt.maxLife;
+        ctx.globalAlpha = alpha;
+        if (pt.type === "chip") {
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(sx, sy, pt.size, pt.size);
+        } else {
+          ctx.font = '10px "Press Start 2P", monospace';
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#1a2419";
+          ctx.fillText(pt.text, sx + 1, sy + 1);
+          ctx.fillStyle = pt.color;
+          ctx.fillText(pt.text, sx, sy);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 5. Smooth cached minimap
       drawMinimap(localPlayer, remotePlayer);
 
       requestAnimationFrame(loop);
     }
 
+    renderHotbar();
     resize();
     camera.x = players.p1.x - width / 2;
     camera.y = players.p1.y - height / 2;
