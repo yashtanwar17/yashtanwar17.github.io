@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Emberblock</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="game"></canvas>
+<div id="hud" hidden><div id="bars"><div id="hp" class="bar"><i></i></div><div id="st" class="bar"><i></i></div><b id="info"></b><small id="net">Connecting…</small></div>
+<canvas id="mini" width="160" height="160"></canvas><div id="quests"></div><div id="toast"></div>
+<div id="level" class="box" hidden><h2>Bonfire</h2><p id="cost"></p><button data-s="vig">Vigor (health)</button><button data-s="end">Endurance (stamina)</button><button data-s="str">Strength (damage)</button><button id="close">Leave bonfire</button></div>
+<div id="died" hidden>YOU DIED</div>
+<div id="touch"><div><button data-k="KeyW">▲</button><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><div><button data-k="KeyJ">Hit</button><button data-k="Space">Jump</button><button data-k="KeyK">Roll</button><button data-k="KeyE">Use</button><button data-k="KeyQ">Heal</button></div></div></div>
+<div id="title"><div class="box"><h1>Emberblock</h1><p>Light keeps you safe. Darkness pays double.</p><input id="name" maxlength="12" placeholder="Your name"><input id="room" maxlength="12" placeholder="Room code (same as your friends)"><button id="play">Enter the world</button>
+<p>WASD move · J or click attack · Space jump, twice to double jump · K or Shift roll · E use and talk · Q heal</p></div></div>
+<script src="game.js"></script></body></html>

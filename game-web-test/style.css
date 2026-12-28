@@ -1,0 +1,25 @@
+*{margin:0;box-sizing:border-box;font-family:"Courier New",monospace;user-select:none;touch-action:none}
+body{overflow:hidden;background:#0d0b14;color:#f4ead2}
+#game{width:100vw;height:100vh;height:100dvh;image-rendering:pixelated;display:block}
+[hidden]{display:none!important}
+#bars{position:fixed;top:12px;left:12px;text-shadow:2px 2px #000}
+.bar{width:230px;height:16px;background:#1b1420;border:3px solid #000;margin-bottom:4px}
+.bar i{display:block;height:100%;background:#d9362f;box-shadow:inset 0 4px #fff4}
+#st i{background:#55b53a}
+#bars b,#bars small{display:block}
+#mini{position:fixed;top:12px;right:12px;width:150px;height:150px;border:4px solid #000;image-rendering:pixelated}
+#quests{position:fixed;top:175px;right:12px;max-width:220px;text-align:right;font-size:13px;text-shadow:2px 2px #000;white-space:pre-line}
+#toast{position:fixed;bottom:22%;left:50%;transform:translateX(-50%);width:min(560px,90vw);text-align:center;text-shadow:2px 2px #000;font-weight:bold}
+.box{background:#3a3346;border:4px solid #000;box-shadow:inset 4px 4px #6a5f7c,inset -4px -4px #201b2a;padding:22px;width:min(440px,92vw);text-align:center}
+#title,#level,#died{position:fixed;inset:0;margin:auto;display:flex;align-items:center;justify-content:center}
+#title{background:radial-gradient(circle at 50% 30%,#8a4216,#0d0b14 65%)}
+#level{flex-direction:column;height:max-content}
+h1{font-size:40px;color:#ffb02e;text-shadow:4px 4px #5a1e0a}
+input,#title button,#level button{display:block;width:100%;margin:8px 0;padding:10px;border:3px solid #000;background:#1b1420;color:#f4ead2;font-size:15px}
+#title button,#level button{background:#8b5a2b;cursor:pointer;box-shadow:inset 3px 3px #c58c4e}
+button:focus-visible,input:focus{outline:3px solid #ffd23b}
+#died{background:#000b;color:#c4161c;font-size:clamp(40px,10vw,100px);letter-spacing:6px}
+#touch{display:none}
+@media(pointer:coarse){#touch{display:flex;position:fixed;bottom:10px;left:10px;right:10px;justify-content:space-between;align-items:end}
+#touch div{display:grid;grid-template-columns:repeat(3,54px);gap:4px}#touch button{height:54px;background:#0008;color:#fff;border:2px solid #fff6}
+[data-k=KeyW]{grid-column:2}[data-k=KeyA]{grid-row:2}}
