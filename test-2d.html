@@ -112,8 +112,8 @@
     #room-code-display { font-family: monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: 3px; color: #e8cd90; }
     .status-text { font-family: -apple-system, sans-serif; font-size: 0.78rem; color: #a69a82; min-height: 1.2em; margin-top: 10px; }
 
-    /* Trade Menu Overlay */
-    #trade-overlay {
+    /* Trade & Quest Overlays */
+    #trade-overlay, #quest-overlay {
       position: fixed;
       inset: 0;
       display: none;
@@ -122,9 +122,9 @@
       background: rgba(0, 0, 0, 0.65);
       z-index: 25;
     }
-    #trade-overlay.open { display: flex; }
+    #trade-overlay.open, #quest-overlay.open { display: flex; }
 
-    .trade-card {
+    .modal-card {
       background: #13110e;
       border: 2px solid #8a734a;
       border-radius: 3px;
@@ -136,7 +136,7 @@
       box-shadow: 0 18px 46px rgba(0,0,0,0.85), inset 0 0 28px rgba(0,0,0,0.7);
     }
 
-    .trade-header {
+    .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -147,7 +147,7 @@
       border-bottom: 1px solid #4d412d;
     }
 
-    .trade-close {
+    .modal-close {
       background: #4f1a15;
       color: #f0d7d3;
       border: 1px solid #9c4037;
@@ -157,13 +157,13 @@
       cursor: pointer;
     }
 
-    .trade-list {
+    .modal-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .trade-row {
+    .modal-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -174,10 +174,10 @@
       gap: 8px;
     }
 
-    .trade-desc { line-height: 1.5; color: #e8dec8; }
-    .trade-sub { color: #b59a6a; font-size: 7px; display: block; margin-top: 3px; }
+    .row-desc { line-height: 1.5; color: #e8dec8; }
+    .row-sub { color: #b59a6a; font-size: 7px; display: block; margin-top: 3px; }
 
-    .trade-btn {
+    .row-btn {
       background: #4a381d;
       color: #f2dfb1;
       border: 1px solid #a88d59;
@@ -187,14 +187,30 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .trade-btn:hover:not(:disabled) { filter: brightness(1.22); }
-    .trade-btn:disabled { background: #26231f; border-color: #3d3830; color: #6e6759; cursor: not-allowed; }
+    .row-btn:hover:not(:disabled) { filter: brightness(1.22); }
+    .row-btn:disabled { background: #26231f; border-color: #3d3830; color: #6e6759; cursor: not-allowed; }
 
-    /* Top-Left Souls Counter */
-    #coin-hud {
+    .quest-dialogue {
+      font-family: -apple-system, sans-serif;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: #d6cbb5;
+      margin-bottom: 14px;
+    }
+
+    /* Top-Left Souls Counter & Biome */
+    #hud-top-left {
       position: fixed;
       top: 16px;
       left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    #coin-hud {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -206,8 +222,36 @@
       font-size: 10px;
       color: #e6d19e;
       box-shadow: 0 4px 14px rgba(0,0,0,0.65);
-      z-index: 12;
+      width: fit-content;
     }
+
+    #biome-hud {
+      padding: 5px 10px;
+      background: rgba(14, 12, 10, 0.72);
+      border-left: 2px solid #8a734a;
+      font-family: "Cinzel", serif;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #d4b87e;
+      width: fit-content;
+    }
+
+    #quest-tracker {
+      display: none;
+      margin-top: 4px;
+      padding: 8px 10px;
+      background: rgba(14, 12, 10, 0.82);
+      border: 1px solid #594b34;
+      border-radius: 2px;
+      font-family: -apple-system, sans-serif;
+      font-size: 0.76rem;
+      color: #d9cfb8;
+      max-width: 220px;
+      line-height: 1.4;
+    }
+    #quest-tracker.active { display: block; }
+    .qt-title { color: #d4b87e; font-family: "Cinzel", serif; font-size: 0.72rem; letter-spacing: 1px; margin-bottom: 4px; }
+    .qt-line.done { color: #9ec999; }
 
     /* 8-Slot Hotbar */
     #hotbar-wrap {
@@ -314,15 +358,22 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <!-- Souls Counter HUD -->
-  <div id="coin-hud">
-    <svg width="16" height="16" viewBox="0 0 16 16" style="shape-rendering:crispEdges;">
-      <rect x="6" y="2" width="4" height="12" fill="#8f897d"/>
-      <rect x="4" y="4" width="8" height="8" fill="#d9d2c3"/>
-      <rect x="6" y="5" width="4" height="6" fill="#fffaf0"/>
-      <rect x="7" y="1" width="2" height="2" fill="#e6a817"/>
-    </svg>
-    <span id="coin-count">10</span>
+  <!-- Souls, Biome & Quest Tracker HUD -->
+  <div id="hud-top-left">
+    <div id="coin-hud">
+      <svg width="16" height="16" viewBox="0 0 16 16" style="shape-rendering:crispEdges;">
+        <rect x="6" y="2" width="4" height="12" fill="#8f897d"/>
+        <rect x="4" y="4" width="8" height="8" fill="#d9d2c3"/>
+        <rect x="6" y="5" width="4" height="6" fill="#fffaf0"/>
+        <rect x="7" y="1" width="2" height="2" fill="#e6a817"/>
+      </svg>
+      <span id="coin-count">10</span>
+    </div>
+    <div id="biome-hud">Ashen Plains</div>
+    <div id="quest-tracker">
+      <div class="qt-title">QUESTS</div>
+      <div id="qt-body"></div>
+    </div>
   </div>
 
   <!-- Lobby Overlay -->
@@ -349,14 +400,26 @@
     </div>
   </div>
 
-  <!-- Wandering Trader Menu -->
+  <!-- Hollow Merchant Menu -->
   <div id="trade-overlay">
-    <div class="trade-card">
-      <div class="trade-header">
+    <div class="modal-card">
+      <div class="modal-header">
         <span>HOLLOW MERCHANT</span>
-        <button id="trade-close-btn" class="trade-close">X</button>
+        <button id="trade-close-btn" class="modal-close">X</button>
       </div>
-      <div class="trade-list" id="trade-list"></div>
+      <div class="modal-list" id="trade-list"></div>
+    </div>
+  </div>
+
+  <!-- Villager Quest Menu -->
+  <div id="quest-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="quest-npc-name">VILLAGER</span>
+        <button id="quest-close-btn" class="modal-close">X</button>
+      </div>
+      <div class="quest-dialogue" id="quest-dialogue"></div>
+      <div class="modal-list" id="quest-actions"></div>
     </div>
   </div>
 
@@ -417,9 +480,17 @@
     const hotbarEl = document.getElementById("hotbar");
     const hotbarLabel = document.getElementById("hotbar-label");
     const coinCountEl = document.getElementById("coin-count");
+    const biomeHud = document.getElementById("biome-hud");
+    const questTracker = document.getElementById("quest-tracker");
+    const qtBody = document.getElementById("qt-body");
     const tradeOverlay = document.getElementById("trade-overlay");
     const tradeList = document.getElementById("trade-list");
     const tradeCloseBtn = document.getElementById("trade-close-btn");
+    const questOverlay = document.getElementById("quest-overlay");
+    const questNpcName = document.getElementById("quest-npc-name");
+    const questDialogue = document.getElementById("quest-dialogue");
+    const questActions = document.getElementById("quest-actions");
+    const questCloseBtn = document.getElementById("quest-close-btn");
 
     // Constants
     let width = window.innerWidth;
@@ -432,16 +503,19 @@
     const WATER_MULT = 0.45;
     const HORSE_SPEED = 420;
     const SWING_DURATION = 0.24;
+    const GRAVITY = 820;
+    const JUMP_VEL = 290;
+    const DOUBLE_JUMP_VEL = 260;
 
-    // Ambient floating ash / ember specks
-    const embers = Array.from({ length: 28 }, () => ({
+    // Ambient drifting ash / embers
+    const embers = Array.from({ length: 26 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vy: -(12 + Math.random() * 24),
+      vy: -(12 + Math.random() * 22),
       vx: -10 + Math.random() * 20,
       size: 1.5 + Math.random() * 2,
-      isEmber: Math.random() > 0.62,
-      alpha: 0.25 + Math.random() * 0.5
+      isEmber: Math.random() > 0.65,
+      alpha: 0.22 + Math.random() * 0.45
     }));
 
     // Pixelated SVG Icons
@@ -455,152 +529,98 @@
       stone: `<svg viewBox="0 0 16 16"><rect x="4" y="6" width="8" height="6" fill="#5d6360"/><rect x="5" y="4" width="6" height="2" fill="#7a807d"/><rect x="5" y="6" width="3" height="2" fill="#999e9b"/><rect x="8" y="9" width="4" height="3" fill="#3d423f"/></svg>`,
       wood: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="5" fill="#4f3622"/><rect x="4" y="5" width="8" height="2" fill="#69482e"/><rect x="3" y="7" width="3" height="3" fill="#8f6c4a"/><rect x="4" y="8" width="1" height="1" fill="#593d26"/></svg>`,
       coin: `<svg viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="12" fill="#8f897d"/><rect x="4" y="4" width="8" height="8" fill="#d9d2c3"/><rect x="6" y="5" width="4" height="6" fill="#fffaf0"/><rect x="7" y="1" width="2" height="2" fill="#e6a817"/></svg>`,
-      saddle: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="6" fill="#5c2d17"/><rect x="4" y="5" width="8" height="3" fill="#7d3f20"/><rect x="2" y="8" width="2" height="3" fill="#3b1c0e"/><rect x="12" y="8" width="2" height="3" fill="#3b1c0e"/><rect x="7" y="7" width="2" height="4" fill="#d4b87e"/></svg>`
+      saddle: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="6" fill="#5c2d17"/><rect x="4" y="5" width="8" height="3" fill="#7d3f20"/><rect x="2" y="8" width="2" height="3" fill="#3b1c0e"/><rect x="12" y="8" width="2" height="3" fill="#3b1c0e"/><rect x="7" y="7" width="2" height="4" fill="#d4b87e"/></svg>`,
+      relic: `<svg viewBox="0 0 16 16"><rect x="5" y="3" width="6" height="10" fill="#6e542b"/><rect x="4" y="5" width="8" height="6" fill="#b5924a"/><rect x="6" y="6" width="4" height="4" fill="#f2d685"/></svg>`
     };
 
     const ITEM_NAMES = {
-      wood_pickaxe: "WOOD PICKAXE",
-      wood_axe: "WOOD AXE",
-      wood_sword: "WOOD SWORD",
-      stone_pickaxe: "STONE PICKAXE",
-      stone_axe: "STONE AXE",
-      stone_sword: "STONE SWORD",
-      stone: "SLATE",
-      wood: "ASHWOOD",
-      coin: "SOULS",
-      saddle: "SADDLE"
+      wood_pickaxe: "WOOD PICKAXE", wood_axe: "WOOD AXE", wood_sword: "WOOD SWORD",
+      stone_pickaxe: "STONE PICKAXE", stone_axe: "STONE AXE", stone_sword: "STONE SWORD",
+      stone: "SLATE", wood: "ASHWOOD", coin: "SOULS", saddle: "SADDLE", relic: "OLD RELIC"
     };
 
-    // 8-slot Inventory
     const inventory = [
-      { id: "wood_pickaxe", count: 1 },
-      { id: "wood_axe", count: 1 },
-      { id: "wood_sword", count: 1 },
-      { id: "stone", count: 0 },
-      { id: "wood", count: 0 },
-      { id: "coin", count: 10 },
-      null,
-      null
+      { id: "wood_pickaxe", count: 1 }, { id: "wood_axe", count: 1 }, { id: "wood_sword", count: 1 },
+      { id: "stone", count: 0 }, { id: "wood", count: 0 }, { id: "coin", count: 10 }, null, null
     ];
     let selectedSlot = 0;
 
-    function getItemCount(id) {
-      return inventory.reduce((sum, s) => (s && s.id === id ? sum + s.count : sum), 0);
-    }
-
+    function getItemCount(id) { return inventory.reduce((sum, s) => (s && s.id === id ? sum + s.count : sum), 0); }
     function addItem(id, amount = 1) {
       const existing = inventory.find(s => s && s.id === id);
-      if (existing) {
-        existing.count += amount;
-        renderHotbar();
-        return true;
-      }
+      if (existing) { existing.count += amount; renderHotbar(); return true; }
       const emptyIdx = inventory.findIndex(s => s === null);
-      if (emptyIdx !== -1) {
-        inventory[emptyIdx] = { id, count: amount };
-        renderHotbar();
-        return true;
-      }
+      if (emptyIdx !== -1) { inventory[emptyIdx] = { id, count: amount }; renderHotbar(); return true; }
       return false;
     }
-
     function removeItem(id, amount = 1) {
       let rem = amount;
       for (let i = 0; i < inventory.length; i++) {
         const s = inventory[i];
         if (s && s.id === id) {
           const take = Math.min(s.count, rem);
-          s.count -= take;
-          rem -= take;
+          s.count -= take; rem -= take;
           if (s.count <= 0) inventory[i] = null;
           if (rem <= 0) break;
         }
       }
       renderHotbar();
     }
-
     function renderHotbar() {
       hotbarEl.innerHTML = "";
       inventory.forEach((item, idx) => {
         const div = document.createElement("div");
         div.className = "inv-slot" + (idx === selectedSlot ? " active" : "");
-        const key = document.createElement("span");
-        key.className = "slot-key";
-        key.textContent = idx + 1;
+        const key = document.createElement("span"); key.className = "slot-key"; key.textContent = idx + 1;
         div.appendChild(key);
         if (item) {
           div.innerHTML += ICONS[item.id] || "";
           if (item.count > 1 || item.id === "stone" || item.id === "wood" || item.id === "coin") {
-            const cnt = document.createElement("span");
-            cnt.className = "slot-count";
-            cnt.textContent = item.count;
+            const cnt = document.createElement("span"); cnt.className = "slot-count"; cnt.textContent = item.count;
             div.appendChild(cnt);
           }
         }
-        div.addEventListener("mousedown", (e) => {
-          e.stopPropagation();
-          selectSlot(idx);
-        });
+        div.addEventListener("mousedown", (e) => { e.stopPropagation(); selectSlot(idx); });
         hotbarEl.appendChild(div);
       });
       const active = inventory[selectedSlot];
       hotbarLabel.textContent = active ? ITEM_NAMES[active.id] || "" : "";
       coinCountEl.textContent = getItemCount("coin");
       if (tradeOverlay.classList.contains("open")) renderTrades();
+      updateQuestTracker();
     }
+    function selectSlot(idx) { selectedSlot = clamp(idx, 0, 7); renderHotbar(); }
 
-    function selectSlot(idx) {
-      selectedSlot = clamp(idx, 0, 7);
-      renderHotbar();
-    }
-
-    // Hollow Merchant & 2 Warhorses
+    // World Entities
     const trader = {
-      x: 110, y: -45,
-      homeX: 110, homeY: -45,
-      angle: Math.PI * 0.8,
-      hp: 10, maxHp: 10,
-      alive: true,
-      respawnTimer: 0,
-      hurtTimer: 0,
-      walkTime: 0,
-      wanderTarget: { x: 110, y: -45 },
-      wanderWait: 2
+      x: 110, y: -45, homeX: 110, homeY: -45, angle: Math.PI * 0.8,
+      hp: 10, maxHp: 10, alive: true, respawnTimer: 0, hurtTimer: 0,
+      wanderTarget: { x: 110, y: -45 }, wanderWait: 2
     };
-
     const horses = [
-      {
-        id: "h1", x: 65, y: -75, angle: 0.4, walkTime: 0,
-        color: "#3b322b", mane: "#1c1713", saddled: false, rider: null, tied: true
-      },
-      {
-        id: "h2", x: 155, y: -70, angle: 2.3, walkTime: 0,
-        color: "#574d44", mane: "#26211c", saddled: false, rider: null, tied: true
-      }
+      { id: "h1", x: 65, y: -75, angle: 0.4, color: "#3b322b", mane: "#1c1713", saddled: false, rider: null, tied: true },
+      { id: "h2", x: 155, y: -70, angle: 2.3, color: "#574d44", mane: "#26211c", saddled: false, rider: null, tied: true }
     ];
-
-    // Dropped Items on Ground
     const droppedItems = [];
     let dropSeq = 1;
 
-    // Knights (Players)
+    // Enemies: Ghosts (from tents) & Orcs (in forests)
+    const enemies = [];
+    let enemySeq = 1;
+    const lootedTents = new Set();
+
+    // Players with jump z / vz / jumpsLeft
     const players = {
       p1: {
-        x: -60, y: 0, targetX: -60, targetY: 0,
-        angle: 0, targetAngle: 0,
-        walkTime: 0, moving: false,
-        itemId: "wood_pickaxe", swingTime: 0,
-        ridingHorseId: null,
-        chatText: "", chatTimer: 0,
+        x: -60, y: 0, z: 0, vz: 0, jumpsLeft: 2, targetX: -60, targetY: 0, targetZ: 0,
+        angle: 0, targetAngle: 0, walkTime: 0, moving: false, itemId: "wood_pickaxe", swingTime: 0,
+        ridingHorseId: null, chatText: "", chatTimer: 0,
         colors: { body: "#5c4d35", bodyDark: "#362d1e", trim: "#d4b87e", skin: "#9e9487", hat: "#423725" }
       },
       p2: {
-        x: 20, y: 40, targetX: 20, targetY: 40,
-        angle: Math.PI, targetAngle: Math.PI,
-        walkTime: 0, moving: false,
-        itemId: "wood_pickaxe", swingTime: 0,
-        ridingHorseId: null,
-        chatText: "", chatTimer: 0,
+        x: 20, y: 40, z: 0, vz: 0, jumpsLeft: 2, targetX: 20, targetY: 40, targetZ: 0,
+        angle: Math.PI, targetAngle: Math.PI, walkTime: 0, moving: false, itemId: "wood_pickaxe", swingTime: 0,
+        ridingHorseId: null, chatText: "", chatTimer: 0,
         colors: { body: "#3d4854", bodyDark: "#212830", trim: "#b0c4d4", skin: "#9e9487", hat: "#2c343d" }
       }
     };
@@ -611,20 +631,122 @@
     const nodeShake = new Map();
     const particles = [];
 
-    // Networking state
-    let role = "p1";
-    let isConnected = false;
-    let peerConnection = null;
-    let moveChannel = null;
-    let chatChannel = null;
-    let signalStream = null;
-    let currentRoom = "";
-    let lastSendTime = 0;
-    let pendingIceCandidates = [];
-    let processedKeys = new Set();
+    let role = "p1", isConnected = false, peerConnection = null, moveChannel = null, chatChannel = null;
+    let signalStream = null, currentRoom = "", lastSendTime = 0, pendingIceCandidates = [], processedKeys = new Set();
 
     // =========================================================================
-    // 2. TRADER SHOP
+    // 2. QUESTS & VILLAGE
+    // =========================================================================
+    const quests = {
+      wood: {
+        id: "wood", npc: "MILLER ORIN", title: "Winter Timber",
+        desc: "Our hearths are dying out. Bring me 5 Ashwood so the village can keep warm through the night.",
+        type: "gather", item: "wood", need: 5, reward: 25, status: "available"
+      },
+      orc: {
+        id: "orc", npc: "WARDEN KAEL", title: "Cull the Hollow Orcs",
+        desc: "Orcs are nesting inside the deep forests beyond the walls. Slay 3 of them before they raid our gate.",
+        type: "kill", target: "orc", progress: 0, need: 3, reward: 40, status: "available"
+      },
+      well: {
+        id: "well", npc: "FARMER MARA", title: "Repair the Old Well",
+        desc: "The stone rim of the village well has cracked. Gather 4 Slate and I will pay you from the harvest purse.",
+        type: "gather", item: "stone", need: 4, reward: 25, status: "available"
+      },
+      ghost: {
+        id: "ghost", npc: "ELDER VEY", title: "Silencing the Tents",
+        desc: "The traveler camps along the wastes stir with restless ghosts. Put 2 ghosts to rest and bring back peace.",
+        type: "kill", target: "ghost", progress: 0, need: 2, reward: 45, status: "available"
+      }
+    };
+
+    function updateQuestTracker() {
+      const active = Object.values(quests).filter(q => q.status === "active");
+      if (active.length === 0) { questTracker.classList.remove("active"); return; }
+      questTracker.classList.add("active");
+      qtBody.innerHTML = "";
+      active.forEach(q => {
+        const cur = q.type === "gather" ? getItemCount(q.item) : q.progress;
+        const done = cur >= q.need;
+        const div = document.createElement("div");
+        div.className = "qt-line" + (done ? " done" : "");
+        div.textContent = `${q.title}: ${Math.min(cur, q.need)}/${q.need}${done ? " (Return)" : ""}`;
+        qtBody.appendChild(div);
+      });
+    }
+
+    function openQuestModal(questId) {
+      const q = quests[questId];
+      if (!q) return;
+      questNpcName.textContent = q.npc;
+      questActions.innerHTML = "";
+      const cur = q.type === "gather" ? getItemCount(q.item) : q.progress;
+      const canFinish = q.status === "active" && cur >= q.need;
+
+      if (q.status === "done") {
+        questDialogue.textContent = "You already helped us, traveler. The village remembers your kindness.";
+      } else if (canFinish) {
+        questDialogue.textContent = `You have done it. Take ${q.reward} Souls for your trouble.`;
+        const btn = document.createElement("button");
+        btn.className = "row-btn";
+        btn.textContent = `CLAIM ${q.reward} SOULS`;
+        btn.onclick = () => {
+          if (q.type === "gather") removeItem(q.item, q.need);
+          addItem("coin", q.reward);
+          q.status = "done";
+          const lp = role === "p1" ? players.p1 : players.p2;
+          spawnFloatingText(lp.x, lp.y - 30, `+${q.reward} SOULS`, "#e6d19e");
+          questOverlay.classList.remove("open");
+          updateQuestTracker();
+        };
+        questActions.appendChild(btn);
+      } else if (q.status === "active") {
+        questDialogue.textContent = `${q.desc} (${Math.min(cur, q.need)}/${q.need})`;
+      } else {
+        questDialogue.textContent = q.desc;
+        const row = document.createElement("div");
+        row.className = "modal-row";
+        row.innerHTML = `<div class="row-desc">${q.title}<span class="row-sub">REWARD: ${q.reward} SOULS</span></div>`;
+        const btn = document.createElement("button");
+        btn.className = "row-btn";
+        btn.textContent = "ACCEPT";
+        btn.onclick = () => {
+          q.status = "active";
+          questOverlay.classList.remove("open");
+          updateQuestTracker();
+        };
+        row.appendChild(btn);
+        questActions.appendChild(row);
+      }
+      questOverlay.classList.add("open");
+      keys.clear();
+    }
+    questCloseBtn.onclick = () => questOverlay.classList.remove("open");
+
+    // Static grand walled village near the crossroads
+    const VILLAGE = {
+      x: 420, y: 120, r: 230,
+      gates: [Math.PI, 0, Math.PI * 0.5], // West, East, South grand entrances
+      well: { x: 420, y: 120 },
+      houses: [
+        { x: 310, y: 40, w: 68, h: 48 },
+        { x: 525, y: 42, w: 72, h: 50 },
+        { x: 315, y: 205, w: 64, h: 44 }
+      ],
+      farms: [
+        { x: 465, y: 185, w: 86, h: 52 },
+        { x: 405, y: -15, w: 74, h: 40 }
+      ],
+      villagers: [
+        { x: 360, y: 92, questId: "wood", name: "ORIN", color: "#5e4a35" },
+        { x: 485, y: 105, questId: "orc", name: "KAEL", color: "#5c2520" },
+        { x: 452, y: 210, questId: "well", name: "MARA", color: "#3d5440" },
+        { x: 365, y: 180, questId: "ghost", name: "VEY", color: "#443d52" }
+      ]
+    };
+
+    // =========================================================================
+    // 3. MERCHANT SHOP
     // =========================================================================
     const TRADES = [
       { label: "SELL 2 ASHWOOD", sub: "+5 SOULS", costId: "wood", cost: 2, gainId: "coin", gain: 5 },
@@ -634,68 +756,45 @@
       { label: "STONE SWORD", sub: "20 SOULS (2X DMG)", costId: "coin", cost: 20, gainId: "stone_sword", gain: 1 },
       { label: "SADDLE", sub: "30 SOULS (RIDE STEED)", costId: "coin", cost: 30, gainId: "saddle", gain: 1 }
     ];
-
     function renderTrades() {
       tradeList.innerHTML = "";
       TRADES.forEach(t => {
         const canAfford = getItemCount(t.costId) >= t.cost;
-        const row = document.createElement("div");
-        row.className = "trade-row";
-        row.innerHTML = `<div class="trade-desc">${t.label}<span class="trade-sub">${t.sub}</span></div>`;
-        const btn = document.createElement("button");
-        btn.className = "trade-btn";
-        btn.textContent = "BARTER";
-        btn.disabled = !canAfford;
+        const row = document.createElement("div"); row.className = "modal-row";
+        row.innerHTML = `<div class="row-desc">${t.label}<span class="row-sub">${t.sub}</span></div>`;
+        const btn = document.createElement("button"); btn.className = "row-btn"; btn.textContent = "BARTER"; btn.disabled = !canAfford;
         btn.onclick = () => {
           if (getItemCount(t.costId) < t.cost) return;
-          removeItem(t.costId, t.cost);
-          addItem(t.gainId, t.gain);
+          removeItem(t.costId, t.cost); addItem(t.gainId, t.gain);
           spawnFloatingText(trader.x, trader.y - 24, `+${t.gain} ${ITEM_NAMES[t.gainId]}`, "#e6d19e");
         };
-        row.appendChild(btn);
-        tradeList.appendChild(row);
+        row.appendChild(btn); tradeList.appendChild(row);
       });
     }
-
-    function openTrade() {
-      if (!trader.alive) return;
-      renderTrades();
-      tradeOverlay.classList.add("open");
-      keys.clear();
-    }
+    function openTrade() { if (!trader.alive) return; renderTrades(); tradeOverlay.classList.add("open"); keys.clear(); }
     tradeCloseBtn.onclick = () => tradeOverlay.classList.remove("open");
 
     // =========================================================================
-    // 3. ASHEN WORLD & MURKY WATER DETECTION
+    // 4. DETERMINISTIC WORLD: ROADS, RARE PONDS, MASSIVE LAKES, FORESTS, MOUNTAINS
     // =========================================================================
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
-
     function hash2D(x, y, seed = WORLD_SEED) {
       let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
-      h = (h ^ (h >>> 13)) >>> 0;
-      h = Math.imul(h, 1274126177) >>> 0;
+      h = (h ^ (h >>> 13)) >>> 0; h = Math.imul(h, 1274126177) >>> 0;
       return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
     }
-
     function chunkRng(cx, cy) {
       let s = (Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ WORLD_SEED) >>> 0;
       return () => {
-        s = (s + 0x6d2b79f5) >>> 0;
-        let t = Math.imul(s ^ (s >>> 15), 1 | s);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-
     function valueNoise(x, y, freq, seed = 0) {
-      const sx = x * freq, sy = y * freq;
-      const ix = Math.floor(sx), iy = Math.floor(sy);
-      const fx = sx - ix, fy = sy - iy;
-      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-      const a = hash2D(ix, iy, WORLD_SEED + seed);
-      const b = hash2D(ix + 1, iy, WORLD_SEED + seed);
-      const c = hash2D(ix, iy + 1, WORLD_SEED + seed);
-      const d = hash2D(ix + 1, iy + 1, WORLD_SEED + seed);
+      const sx = x * freq, sy = y * freq, ix = Math.floor(sx), iy = Math.floor(sy);
+      const fx = sx - ix, fy = sy - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+      const a = hash2D(ix, iy, WORLD_SEED + seed), b = hash2D(ix + 1, iy, WORLD_SEED + seed);
+      const c = hash2D(ix, iy + 1, WORLD_SEED + seed), d = hash2D(ix + 1, iy + 1, WORLD_SEED + seed);
       return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
     }
 
@@ -703,27 +802,48 @@
     function crossRoadCenterX(y) { return Math.cos(y * 0.0016) * 210 + Math.sin(y * 0.0038) * 60; }
     function getDistToRoad(wx, wy) { return Math.min(Math.abs(wy - roadCenterY(wx)), Math.abs(wx - crossRoadCenterX(wy))); }
 
+    // Biomes: 0 = Ashen Plains, 1 = Blackwood Forest, 2 = Pine Mire, 3 = Deadwood Grove
+    function getForestBiome(wx, wy) {
+      if (Math.hypot(wx - VILLAGE.x, wy - VILLAGE.y) < VILLAGE.r + 140) return 0;
+      const n = valueNoise(wx, wy, 0.00055, 77);
+      if (n < 0.42) return 0;
+      const t = valueNoise(wx, wy, 0.0011, 91);
+      if (t < 0.34) return 1;
+      if (t < 0.67) return 2;
+      return 3;
+    }
+    const BIOME_NAMES = ["Ashen Plains", "Blackwood Forest", "Pine Mire", "Deadwood Grove"];
+
+    // Rare massive lakes via macro noise
+    function isInLake(wx, wy) {
+      if (Math.hypot(wx, wy) < 650 || Math.hypot(wx - VILLAGE.x, wy - VILLAGE.y) < 520) return false;
+      return valueNoise(wx, wy, 0.00038, 303) > 0.805;
+    }
+
+    // Much rarer small ponds (only ~7% of chunks)
     function getPondInChunk(cx, cy) {
-      if (Math.abs(cx) === 0 && Math.abs(cy) === 0) return null;
+      if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return null;
       const r = chunkRng(cx, cy);
-      if (r() > 0.28) return null;
-      const lx = 130 + r() * (CHUNK_SIZE - 260);
-      const ly = 130 + r() * (CHUNK_SIZE - 260);
-      if (getDistToRoad(cx * CHUNK_SIZE + lx, cy * CHUNK_SIZE + ly) < 95) return null;
-      return { lx, ly, rx: 46 + r() * 34, ry: 34 + r() * 26, rot: (r() - 0.5) * 0.6 };
+      if (r() > 0.07) return null;
+      const lx = 130 + r() * (CHUNK_SIZE - 260), ly = 130 + r() * (CHUNK_SIZE - 260);
+      const wx = cx * CHUNK_SIZE + lx, wy = cy * CHUNK_SIZE + ly;
+      if (getDistToRoad(wx, wy) < 95 || Math.hypot(wx - VILLAGE.x, wy - VILLAGE.y) < VILLAGE.r + 80) return null;
+      return { lx, ly, rx: 46 + r() * 30, ry: 34 + r() * 24, rot: (r() - 0.5) * 0.6 };
     }
 
     function isInWater(wx, wy) {
-      const cx = Math.floor(wx / CHUNK_SIZE);
-      const cy = Math.floor(wy / CHUNK_SIZE);
+      if (isInLake(wx, wy)) return true;
+      const cx = Math.floor(wx / CHUNK_SIZE), cy = Math.floor(wy / CHUNK_SIZE);
       const pond = getPondInChunk(cx, cy);
       if (!pond) return false;
-      const dx = wx - (cx * CHUNK_SIZE + pond.lx);
-      const dy = wy - (cy * CHUNK_SIZE + pond.ly);
+      const dx = wx - (cx * CHUNK_SIZE + pond.lx), dy = wy - (cy * CHUNK_SIZE + pond.ly);
       const cos = Math.cos(-pond.rot), sin = Math.sin(-pond.rot);
-      const rx = (dx * cos - dy * sin) / pond.rx;
-      const ry = (dx * sin + dy * cos) / pond.ry;
+      const rx = (dx * cos - dy * sin) / pond.rx, ry = (dx * sin + dy * cos) / pond.ry;
       return rx * rx + ry * ry < 1;
+    }
+
+    function inVillageClear(wx, wy, pad = 24) {
+      return Math.hypot(wx - VILLAGE.x, wy - VILLAGE.y) < VILLAGE.r + pad;
     }
 
     const chunkObjectsCache = new Map();
@@ -731,31 +851,68 @@
       const key = `${cx},${cy}`;
       if (chunkObjectsCache.has(key)) return chunkObjectsCache.get(key);
       const ox = cx * CHUNK_SIZE, oy = cy * CHUNK_SIZE;
-      const rand = chunkRng(cx, cy);
-      rand(); rand();
+      const rand = chunkRng(cx, cy); rand(); rand();
       const pond = getPondInChunk(cx, cy);
       const inPond = (lx, ly, pad = 20) => {
         if (!pond) return false;
-        const dx = (lx - pond.lx) / (pond.rx + pad);
-        const dy = (ly - pond.ly) / (pond.ry + pad);
+        const dx = (lx - pond.lx) / (pond.rx + pad), dy = (ly - pond.ly) / (pond.ry + pad);
         return dx * dx + dy * dy < 1;
       };
 
       const objs = [];
-      const rockCount = 3 + Math.floor(rand() * 3);
+
+      // Lamp posts along roads with flickering fire
+      for (let lx = 64; lx < CHUNK_SIZE; lx += 220) {
+        const wx = ox + lx, wy = roadCenterY(wx) - 42;
+        if (wy >= oy && wy < oy + CHUNK_SIZE && !inVillageClear(wx, wy, 10) && !isInLake(wx, wy)) {
+          objs.push({ id: `lp_h_${cx}_${cy}_${lx}`, type: "lamp", x: wx, y: wy, r: 8, phase: rand() * 6 });
+        }
+      }
+      for (let ly = 96; ly < CHUNK_SIZE; ly += 240) {
+        const wy = oy + ly, wx = crossRoadCenterX(wy) + 42;
+        if (wx >= ox && wx < ox + CHUNK_SIZE && !inVillageClear(wx, wy, 10) && !isInLake(wx, wy)) {
+          objs.push({ id: `lp_v_${cx}_${cy}_${ly}`, type: "lamp", x: wx, y: wy, r: 8, phase: rand() * 6 });
+        }
+      }
+
+      // Rare spooky tent camp (~14% of chunks away from spawn/village)
+      if ((Math.abs(cx) > 0 || Math.abs(cy) > 0) && rand() < 0.14) {
+        const lx = 110 + rand() * (CHUNK_SIZE - 220), ly = 110 + rand() * (CHUNK_SIZE - 220);
+        const wx = ox + lx, wy = oy + ly;
+        if (!inPond(lx, ly, 45) && !isInLake(wx, wy) && getDistToRoad(wx, wy) > 75 && !inVillageClear(wx, wy, 60)) {
+          objs.push({ id: `tent_${cx}_${cy}`, type: "tent", x: wx, y: wy, r: 28, phase: rand() * 6 });
+        }
+      }
+
+      // Mountains (tall scenic ridges)
+      if ((Math.abs(cx) > 0 || Math.abs(cy) > 0) && rand() < 0.22) {
+        const lx = 100 + rand() * (CHUNK_SIZE - 200), ly = 100 + rand() * (CHUNK_SIZE - 200);
+        const wx = ox + lx, wy = oy + ly;
+        if (!inPond(lx, ly, 55) && !isInLake(wx, wy) && getDistToRoad(wx, wy) > 95 && !inVillageClear(wx, wy, 90)) {
+          objs.push({ id: `m_${cx}_${cy}`, type: "mountain", x: wx, y: wy, r: 58 + rand() * 34, seed: rand() * 10 });
+        }
+      }
+
+      // Rocks
+      const rockCount = 2 + Math.floor(rand() * 3);
       for (let i = 0; i < rockCount; i++) {
         const lx = 36 + rand() * (CHUNK_SIZE - 72), ly = 36 + rand() * (CHUNK_SIZE - 72);
         const wx = ox + lx, wy = oy + ly;
-        if (Math.hypot(wx, wy) < 160 || inPond(lx, ly, 22) || getDistToRoad(wx, wy) < 46) continue;
+        if (Math.hypot(wx, wy) < 160 || inVillageClear(wx, wy) || inPond(lx, ly, 22) || isInLake(wx, wy) || getDistToRoad(wx, wy) < 46) continue;
         objs.push({ id: `r_${cx}_${cy}_${i}`, type: "rock", x: wx, y: wy, r: 14 + rand() * 8, rot: rand() * Math.PI, maxHp: 3 });
       }
-      const treeCount = 4 + Math.floor(rand() * 4);
-      for (let i = 0; i < treeCount; i++) {
-        const lx = 48 + rand() * (CHUNK_SIZE - 96), ly = 48 + rand() * (CHUNK_SIZE - 96);
+
+      // Trees — dense in forests, sparse in plains
+      const baseTrees = 4 + Math.floor(rand() * 4);
+      for (let i = 0; i < baseTrees + 7; i++) {
+        const lx = 40 + rand() * (CHUNK_SIZE - 80), ly = 40 + rand() * (CHUNK_SIZE - 80);
         const wx = ox + lx, wy = oy + ly;
-        if (Math.hypot(wx, wy) < 190 || inPond(lx, ly, 38) || getDistToRoad(wx, wy) < 58) continue;
-        objs.push({ id: `t_${cx}_${cy}_${i}`, type: "tree", x: wx, y: wy, r: 28 + rand() * 12, seed: rand() * 100, maxHp: 4 });
+        const biome = getForestBiome(wx, wy);
+        if (i >= baseTrees && biome === 0) continue;
+        if (Math.hypot(wx, wy) < 190 || inVillageClear(wx, wy) || inPond(lx, ly, 38) || isInLake(wx, wy) || getDistToRoad(wx, wy) < 58) continue;
+        objs.push({ id: `t_${cx}_${cy}_${i}`, type: "tree", biome, x: wx, y: wy, r: (biome === 1 ? 30 : 26) + rand() * 12, seed: rand() * 100, maxHp: 4 });
       }
+
       chunkObjectsCache.set(key, objs);
       if (chunkObjectsCache.size > MAX_CACHED_CHUNKS * 2) chunkObjectsCache.delete(chunkObjectsCache.keys().next().value);
       return objs;
@@ -765,12 +922,9 @@
     function getChunk(cx, cy) {
       const key = `${cx},${cy}`;
       if (chunkCache.has(key)) {
-        const c = chunkCache.get(key);
-        chunkCache.delete(key); chunkCache.set(key, c);
-        return c;
+        const c = chunkCache.get(key); chunkCache.delete(key); chunkCache.set(key, c); return c;
       }
-      const off = document.createElement("canvas");
-      off.width = CHUNK_SIZE; off.height = CHUNK_SIZE;
+      const off = document.createElement("canvas"); off.width = CHUNK_SIZE; off.height = CHUNK_SIZE;
       renderChunkGround(off.getContext("2d"), cx, cy);
       chunkCache.set(key, off);
       if (chunkCache.size > MAX_CACHED_CHUNKS) chunkCache.delete(chunkCache.keys().next().value);
@@ -783,19 +937,27 @@
       const tile = 32;
       for (let ty = 0; ty < CHUNK_SIZE; ty += tile) {
         for (let tx = 0; tx < CHUNK_SIZE; tx += tile) {
-          const n = valueNoise(ox + tx + 16, oy + ty + 16, 0.0032, 11);
-          c.fillStyle = n > 0.66 ? "#2e2b26" : n > 0.5 ? "#26231f" : n > 0.34 ? "#1f1d19" : "#181613";
+          const wx = ox + tx + 16, wy = oy + ty + 16;
+          if (isInLake(wx, wy)) {
+            c.fillStyle = "#192624";
+          } else {
+            const biome = getForestBiome(wx, wy);
+            const n = valueNoise(wx, wy, 0.0032, 11);
+            if (biome === 1) c.fillStyle = n > 0.55 ? "#1b241c" : "#151c16";
+            else if (biome === 2) c.fillStyle = n > 0.55 ? "#1d2621" : "#161f1a";
+            else if (biome === 3) c.fillStyle = n > 0.55 ? "#29221d" : "#211b17";
+            else c.fillStyle = n > 0.66 ? "#2e2b26" : n > 0.5 ? "#26231f" : n > 0.34 ? "#1f1d19" : "#181613";
+          }
           c.fillRect(tx, ty, tile + 0.5, tile + 0.5);
         }
       }
+
       const patchColors = ["#38342d", "#1c1a16", "#2b2822", "#3b362e"];
-      for (let i = 0; i < 14; i++) {
-        c.save();
-        c.translate(rand() * CHUNK_SIZE, rand() * CHUNK_SIZE);
-        c.rotate(rand() * Math.PI);
+      for (let i = 0; i < 12; i++) {
+        c.save(); c.translate(rand() * CHUNK_SIZE, rand() * CHUNK_SIZE); c.rotate(rand() * Math.PI);
         c.fillStyle = patchColors[Math.floor(rand() * patchColors.length)];
-        c.globalAlpha = 0.22 + rand() * 0.14;
-        c.beginPath(); c.ellipse(0, 0, 26 + rand() * 52, 18 + rand() * 34, 0, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 0.18 + rand() * 0.12;
+        c.beginPath(); c.ellipse(0, 0, 26 + rand() * 48, 16 + rand() * 30, 0, 0, Math.PI * 2); c.fill();
         c.restore();
       }
       c.globalAlpha = 1;
@@ -821,59 +983,19 @@
 
       const pond = getPondInChunk(cx, cy);
       if (pond) {
-        c.save();
-        c.translate(pond.lx, pond.ly);
-        c.rotate(pond.rot);
-        c.fillStyle = "#332f29";
-        c.beginPath(); c.ellipse(0, 0, pond.rx + 9, pond.ry + 7, 0, 0, Math.PI * 2); c.fill();
+        c.save(); c.translate(pond.lx, pond.ly); c.rotate(pond.rot);
+        c.fillStyle = "#332f29"; c.beginPath(); c.ellipse(0, 0, pond.rx + 8, pond.ry + 6, 0, 0, Math.PI * 2); c.fill();
         const wg = c.createRadialGradient(-pond.rx * 0.2, -pond.ry * 0.2, 6, 0, 0, pond.rx);
         wg.addColorStop(0, "#2f403c"); wg.addColorStop(0.58, "#1e2926"); wg.addColorStop(1, "#121817");
-        c.fillStyle = wg;
-        c.beginPath(); c.ellipse(0, 0, pond.rx, pond.ry, 0, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = "rgba(180,200,190,0.12)"; c.lineWidth = 2;
-        c.beginPath(); c.ellipse(-pond.rx * 0.14, -pond.ry * 0.12, pond.rx * 0.62, pond.ry * 0.5, 0, 0.3, 2.2); c.stroke();
-        c.fillStyle = "#2b362b";
-        c.beginPath(); c.arc(pond.rx * 0.28, -pond.ry * 0.18, 12, 0.25, Math.PI * 2 - 0.25); c.lineTo(pond.rx * 0.28, -pond.ry * 0.18); c.fill();
+        c.fillStyle = wg; c.beginPath(); c.ellipse(0, 0, pond.rx, pond.ry, 0, 0, Math.PI * 2); c.fill();
         c.restore();
       }
-
-      const inPond = (lx, ly, pad = 14) => {
-        if (!pond) return false;
-        const dx = (lx - pond.lx) / (pond.rx + pad);
-        const dy = (ly - pond.ly) / (pond.ry + pad);
-        return dx * dx + dy * dy < 1;
-      };
-
-      // Dead grass / ash tufts
-      c.strokeStyle = "#3d372e"; c.lineWidth = 1.6; c.lineCap = "round";
-      for (let i = 0; i < 32; i++) {
-        const lx = rand() * CHUNK_SIZE, ly = rand() * CHUNK_SIZE;
-        if (inPond(lx, ly, 10) || getDistToRoad(ox + lx, oy + ly) < 34) continue;
-        c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx - 3, ly - 7); c.moveTo(lx, ly); c.lineTo(lx + 1, ly - 9); c.moveTo(lx, ly); c.lineTo(lx + 4, ly - 6); c.stroke();
-      }
-      // Pale grave flowers & faint embers
-      const cols = ["#787266", "#8c3b32", "#a89d8a", "#524c42", "#c46b2f"];
-      for (let i = 0; i < 16; i++) {
-        const lx = rand() * CHUNK_SIZE, ly = rand() * CHUNK_SIZE;
-        if (inPond(lx, ly, 14) || getDistToRoad(ox + lx, oy + ly) < 36) continue;
-        c.fillStyle = cols[Math.floor(rand() * cols.length)];
-        c.globalAlpha = 0.65;
-        for (let p = 0; p < 4; p++) {
-          const a = (p / 4) * Math.PI * 2;
-          c.beginPath(); c.arc(lx + Math.cos(a) * 2.5, ly + Math.sin(a) * 2.5, 1.6, 0, Math.PI * 2); c.fill();
-        }
-        c.fillStyle = "#d4a359"; c.beginPath(); c.arc(lx, ly, 1.2, 0, Math.PI * 2); c.fill();
-      }
-      c.globalAlpha = 1;
     }
 
-    // Offscreen-cached Minimap
-    const MM_SIZE = 136, MM_WORLD_SPAN = 2600;
-    const mmCanvas = document.createElement("canvas");
-    mmCanvas.width = MM_SIZE; mmCanvas.height = MM_SIZE;
-    const mmCtx = mmCanvas.getContext("2d");
-    let mmLastX = Infinity, mmLastY = Infinity;
-
+    // Minimap
+    const MM_SIZE = 136, MM_WORLD_SPAN = 2800;
+    const mmCanvas = document.createElement("canvas"); mmCanvas.width = MM_SIZE; mmCanvas.height = MM_SIZE;
+    const mmCtx = mmCanvas.getContext("2d"); let mmLastX = Infinity, mmLastY = Infinity;
     function updateMinimapCache(cx, cy) {
       if (Math.hypot(cx - mmLastX, cy - mmLastY) < 32) return;
       mmLastX = cx; mmLastY = cy;
@@ -883,95 +1005,70 @@
       for (let py = 0; py < MM_SIZE; py += step) {
         for (let px = 0; px < MM_SIZE; px += step) {
           const wx = cx + (px - MM_SIZE / 2) / scale, wy = cy + (py - MM_SIZE / 2) / scale;
-          if (getDistToRoad(wx, wy) < 52) { mmCtx.fillStyle = "#4d453b"; mmCtx.fillRect(px, py, step, step); }
-          else {
-            const n = valueNoise(wx, wy, 0.0032, 11);
-            if (n > 0.64) { mmCtx.fillStyle = "#2b2822"; mmCtx.fillRect(px, py, step, step); }
-            else if (n < 0.36) { mmCtx.fillStyle = "#14120f"; mmCtx.fillRect(px, py, step, step); }
-          }
+          if (isInLake(wx, wy)) { mmCtx.fillStyle = "#1e3330"; mmCtx.fillRect(px, py, step, step); }
+          else if (getDistToRoad(wx, wy) < 52) { mmCtx.fillStyle = "#4d453b"; mmCtx.fillRect(px, py, step, step); }
+          else if (getForestBiome(wx, wy) > 0) { mmCtx.fillStyle = "#1a261c"; mmCtx.fillRect(px, py, step, step); }
         }
       }
-      const sCx = Math.floor((cx - MM_WORLD_SPAN / 2) / CHUNK_SIZE), eCx = Math.floor((cx + MM_WORLD_SPAN / 2) / CHUNK_SIZE);
-      const sCy = Math.floor((cy - MM_WORLD_SPAN / 2) / CHUNK_SIZE), eCy = Math.floor((cy + MM_WORLD_SPAN / 2) / CHUNK_SIZE);
-      mmCtx.fillStyle = "#22302d";
-      for (let ccy = sCy; ccy <= eCy; ccy++) {
-        for (let ccx = sCx; ccx <= eCx; ccx++) {
-          const pond = getPondInChunk(ccx, ccy);
-          if (!pond) continue;
-          const px = MM_SIZE / 2 + (ccx * CHUNK_SIZE + pond.lx - cx) * scale;
-          const py = MM_SIZE / 2 + (ccy * CHUNK_SIZE + pond.ly - cy) * scale;
-          mmCtx.beginPath(); mmCtx.ellipse(px, py, Math.max(2.5, pond.rx * scale), Math.max(2, pond.ry * scale), pond.rot, 0, Math.PI * 2); mmCtx.fill();
-        }
-      }
+      const vx = MM_SIZE / 2 + (VILLAGE.x - cx) * scale, vy = MM_SIZE / 2 + (VILLAGE.y - cy) * scale;
+      mmCtx.strokeStyle = "#9a8255"; mmCtx.lineWidth = 2;
+      mmCtx.beginPath(); mmCtx.arc(vx, vy, VILLAGE.r * scale, 0, Math.PI * 2); mmCtx.stroke();
     }
-
-    function drawMinimap(localPlayer, remotePlayer) {
+    function drawMinimap(lp, rp) {
       const mx = width - MM_SIZE - 16, my = 16, scale = MM_SIZE / MM_WORLD_SPAN, half = MM_SIZE / 2 - 8;
-      updateMinimapCache(localPlayer.x, localPlayer.y);
-      ctx.save();
-      ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 4); ctx.clip();
-      ctx.drawImage(mmCanvas, mx + (mmLastX - localPlayer.x) * scale, my + (mmLastY - localPlayer.y) * scale);
-
+      updateMinimapCache(lp.x, lp.y);
+      ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 4); ctx.clip();
+      ctx.drawImage(mmCanvas, mx + (mmLastX - lp.x) * scale, my + (mmLastY - lp.y) * scale);
       if (trader.alive) {
-        const tx = mx + MM_SIZE / 2 + clamp((trader.x - localPlayer.x) * scale, -half, half);
-        const ty = my + MM_SIZE / 2 + clamp((trader.y - localPlayer.y) * scale, -half, half);
-        ctx.fillStyle = "#b84339"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(tx, ty, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#b84339";
+        ctx.beginPath(); ctx.arc(mx + MM_SIZE / 2 + clamp((trader.x - lp.x) * scale, -half, half), my + MM_SIZE / 2 + clamp((trader.y - lp.y) * scale, -half, half), 3.4, 0, Math.PI * 2); ctx.fill();
       }
-
-      const rpx = mx + MM_SIZE / 2 + clamp((remotePlayer.x - localPlayer.x) * scale, -half, half);
-      const rpy = my + MM_SIZE / 2 + clamp((remotePlayer.y - localPlayer.y) * scale, -half, half);
-      ctx.fillStyle = role === "p1" ? "#8ca8b8" : "#d4b87e"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(rpx, rpy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
+      ctx.fillStyle = role === "p1" ? "#8ca8b8" : "#d4b87e";
+      ctx.beginPath(); ctx.arc(mx + MM_SIZE / 2 + clamp((rp.x - lp.x) * scale, -half, half), my + MM_SIZE / 2 + clamp((rp.y - lp.y) * scale, -half, half), 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = role === "p1" ? "#d4b87e" : "#8ca8b8";
-      ctx.beginPath(); ctx.arc(mx + MM_SIZE / 2, my + MM_SIZE / 2, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(mx + MM_SIZE / 2, my + MM_SIZE / 2, 4.4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      ctx.strokeStyle = "#8a734a"; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 4); ctx.stroke();
+      ctx.strokeStyle = "#8a734a"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 4); ctx.stroke();
     }
 
     // =========================================================================
-    // 4. INTERACTIONS: SWING, DROP (Q), PICKUP, TRADE & HORSE RIDING (E)
+    // 5. INTERACTIONS: JUMP, DOUBLE JUMP, LOOT TENTS, COMBAT, QUESTS
     // =========================================================================
     function spawnChips(wx, wy, color, count = 6) {
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2, spd = 45 + Math.random() * 95;
-        particles.push({ type: "chip", x: wx, y: wy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 20, life: 0.38, maxLife: 0.38, color, size: 3 + Math.random() * 3 });
+        const a = Math.random() * Math.PI * 2, spd = 45 + Math.random() * 90;
+        particles.push({ type: "chip", x: wx, y: wy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 20, life: 0.36, maxLife: 0.36, color, size: 3 + Math.random() * 2.5 });
       }
     }
-
     function spawnFloatingText(wx, wy, text, color) {
       particles.push({ type: "text", x: wx, y: wy - 10, vx: 0, vy: -38, life: 0.9, maxLife: 0.9, text, color });
     }
+    function broadcastEvent(obj) { if (chatChannel && chatChannel.readyState === "open") chatChannel.send(JSON.stringify(obj)); }
 
-    function broadcastEvent(obj) {
-      if (chatChannel && chatChannel.readyState === "open") {
-        chatChannel.send(JSON.stringify(obj));
-      }
+    function doJump(p) {
+      if (p.ridingHorseId || p.jumpsLeft <= 0) return;
+      const isDouble = p.jumpsLeft === 1;
+      p.vz = isDouble ? DOUBLE_JUMP_VEL : JUMP_VEL;
+      p.jumpsLeft--;
+      if (isDouble) spawnChips(p.x, p.y - p.z, "#c4baa6", 7);
     }
 
     function dropSelectedItem() {
-      const item = inventory[selectedSlot];
-      if (!item || item.count <= 0) return;
-      const localPlayer = role === "p1" ? players.p1 : players.p2;
-      const dropId = `d_${role}_${Date.now()}_${dropSeq++}`;
-      const dx = localPlayer.x + Math.cos(localPlayer.angle) * 34;
-      const dy = localPlayer.y + Math.sin(localPlayer.angle) * 34;
-      const drop = { id: dropId, itemId: item.id, x: dx, y: dy, bob: 0, pickupDelay: 0.6 };
-      droppedItems.push(drop);
-      removeItem(item.id, 1);
-      broadcastEvent({ type: "drop", drop });
+      const item = inventory[selectedSlot]; if (!item || item.count <= 0) return;
+      const lp = role === "p1" ? players.p1 : players.p2;
+      const drop = { id: `d_${role}_${Date.now()}_${dropSeq++}`, itemId: item.id, x: lp.x + Math.cos(lp.angle) * 34, y: lp.y + Math.sin(lp.angle) * 34, bob: 0, pickupDelay: 0.6 };
+      droppedItems.push(drop); removeItem(item.id, 1); broadcastEvent({ type: "drop", drop });
     }
 
     function handleInteract() {
       const lp = role === "p1" ? players.p1 : players.p2;
-
       if (lp.ridingHorseId) {
-        const h = horses.find(x => x.id === lp.ridingHorseId);
-        if (h) h.rider = null;
-        lp.ridingHorseId = null;
-        return;
+        const h = horses.find(x => x.id === lp.ridingHorseId); if (h) h.rider = null;
+        lp.ridingHorseId = null; return;
+      }
+
+      for (const v of VILLAGE.villagers) {
+        if (Math.hypot(v.x - lp.x, v.y - lp.y) < 62) { openQuestModal(v.questId); return; }
       }
 
       for (const h of horses) {
@@ -979,57 +1076,73 @@
           if (!h.saddled) {
             const active = inventory[selectedSlot];
             if (active && active.id === "saddle") {
-              removeItem("saddle", 1);
-              h.saddled = true;
-              h.tied = false;
-              spawnFloatingText(h.x, h.y - 20, "SADDLED", "#d4b87e");
-              broadcastEvent({ type: "saddle", horseId: h.id });
-              return;
-            } else {
-              spawnFloatingText(h.x, h.y - 20, "NEED SADDLE", "#d6ccb8");
+              removeItem("saddle", 1); h.saddled = true; h.tied = false;
+              spawnFloatingText(h.x, h.y - 20, "SADDLED", "#d4b87e"); broadcastEvent({ type: "saddle", horseId: h.id });
+            } else spawnFloatingText(h.x, h.y - 20, "NEED SADDLE", "#d6ccb8");
+          } else { h.rider = role; lp.ridingHorseId = h.id; }
+          return;
+        }
+      }
+
+      const pcx = Math.floor(lp.x / CHUNK_SIZE), pcy = Math.floor(lp.y / CHUNK_SIZE);
+      for (let cy = pcy - 1; cy <= pcy + 1; cy++) {
+        for (let cx = pcx - 1; cx <= pcx + 1; cx++) {
+          for (const obj of getChunkObjects(cx, cy)) {
+            if (obj.type !== "tent" || lootedTents.has(obj.id)) continue;
+            if (Math.hypot(obj.x - lp.x, obj.y - lp.y) < 68) {
+              lootedTents.add(obj.id);
+              const souls = 18 + Math.floor(Math.random() * 18);
+              addItem("coin", souls);
+              spawnFloatingText(obj.x, obj.y - 28, `+${souls} SOULS`, "#e6d19e");
+              if (Math.random() < 0.35) { addItem("relic", 1); spawnFloatingText(obj.x, obj.y - 44, "+1 RELIC", "#f2d685"); }
+              if (Math.random() < 0.2) {
+                enemies.push({ id: `g_${enemySeq++}`, type: "ghost", x: obj.x + 28, y: obj.y + 18, hp: 4, maxHp: 4, hurtTimer: 0, speed: 92 });
+                spawnFloatingText(obj.x, obj.y - 60, "A GHOST AWAKENS", "#9bc4d9");
+              }
               return;
             }
-          } else {
-            h.rider = role;
-            lp.ridingHorseId = h.id;
-            return;
           }
         }
       }
 
-      if (trader.alive && Math.hypot(trader.x - lp.x, trader.y - lp.y) < 75) {
-        openTrade();
-      }
+      if (trader.alive && Math.hypot(trader.x - lp.x, trader.y - lp.y) < 75) openTrade();
     }
 
     function triggerSwing() {
       const lp = role === "p1" ? players.p1 : players.p2;
-      if (lp.swingTime > 0 || tradeOverlay.classList.contains("open")) return;
+      if (lp.swingTime > 0 || tradeOverlay.classList.contains("open") || questOverlay.classList.contains("open")) return;
       lp.swingTime = SWING_DURATION;
-      const item = inventory[selectedSlot];
-      if (!item) return;
-
-      const hx = lp.x + Math.cos(lp.angle) * 38;
-      const hy = lp.y + Math.sin(lp.angle) * 38;
+      const item = inventory[selectedSlot]; if (!item) return;
+      const hx = lp.x + Math.cos(lp.angle) * 40, hy = lp.y + Math.sin(lp.angle) * 40;
 
       if (item.id === "wood_sword" || item.id === "stone_sword") {
+        const dmg = item.id === "stone_sword" ? 2 : 1;
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const en = enemies[i];
+          if (Math.hypot(en.x - hx, en.y - hy) < 42) {
+            en.hp -= dmg; en.hurtTimer = 0.22;
+            spawnChips(en.x, en.y, en.type === "ghost" ? "#8ab4cc" : "#70241e", 6);
+            spawnFloatingText(en.x, en.y - 20, `-${dmg}`, "#e8927c");
+            if (en.hp <= 0) {
+              if (en.type === "orc" && quests.orc.status === "active") quests.orc.progress++;
+              if (en.type === "ghost" && quests.ghost.status === "active") quests.ghost.progress++;
+              addItem("coin", en.type === "orc" ? 8 : 12);
+              spawnFloatingText(en.x, en.y - 34, en.type === "orc" ? "+8 SOULS" : "+12 SOULS", "#e6d19e");
+              enemies.splice(i, 1);
+              updateQuestTracker();
+            }
+            return;
+          }
+        }
         if (trader.alive && Math.hypot(trader.x - hx, trader.y - hy) < 42) {
-          const dmg = item.id === "stone_sword" ? 2 : 1;
-          trader.hp -= dmg;
-          trader.hurtTimer = 0.25;
+          trader.hp -= dmg; trader.hurtTimer = 0.25;
           spawnChips(trader.x, trader.y, "#9c2419", 7);
           spawnFloatingText(trader.x, trader.y - 20, `-${dmg}`, "#c94336");
           if (trader.hp <= 0) {
-            trader.alive = false;
-            trader.respawnTimer = 45;
-            horses.forEach(h => (h.tied = false));
+            trader.alive = false; trader.respawnTimer = 45; horses.forEach(h => (h.tied = false));
             const drop = { id: `d_coin_${Date.now()}`, itemId: "coin", x: trader.x, y: trader.y, bob: 0, pickupDelay: 0.2 };
-            droppedItems.push(drop);
-            broadcastEvent({ type: "drop", drop });
-            broadcastEvent({ type: "trader_dead" });
-          } else {
-            broadcastEvent({ type: "trader_hit", hp: trader.hp });
-          }
+            droppedItems.push(drop); broadcastEvent({ type: "drop", drop }); broadcastEvent({ type: "trader_dead" });
+          } else broadcastEvent({ type: "trader_hit", hp: trader.hp });
         }
         return;
       }
@@ -1037,24 +1150,19 @@
       const isPick = item.id === "wood_pickaxe" || item.id === "stone_pickaxe";
       const isAxe = item.id === "wood_axe" || item.id === "stone_axe";
       if (!isPick && !isAxe) return;
-
       const targetType = isPick ? "rock" : "tree";
       const hitPower = item.id.startsWith("stone_") ? 2 : 1;
       const pcx = Math.floor(hx / CHUNK_SIZE), pcy = Math.floor(hy / CHUNK_SIZE);
-
       for (let cy = pcy - 1; cy <= pcy + 1; cy++) {
         for (let cx = pcx - 1; cx <= pcx + 1; cx++) {
           for (const obj of getChunkObjects(cx, cy)) {
             if (obj.type !== targetType || brokenNodes.has(obj.id)) continue;
             if (Math.hypot(obj.x - hx, obj.y - hy) < obj.r + 24) {
               const hp = (nodeHp.get(obj.id) ?? obj.maxHp) - hitPower;
-              nodeHp.set(obj.id, hp);
-              nodeShake.set(obj.id, 0.22);
+              nodeHp.set(obj.id, hp); nodeShake.set(obj.id, 0.22);
               spawnChips(obj.x, obj.y, targetType === "rock" ? "#6e7370" : "#4a3322", 6);
               if (hp <= 0) {
-                brokenNodes.add(obj.id);
-                const dropId = targetType === "rock" ? "stone" : "wood";
-                addItem(dropId, 1);
+                brokenNodes.add(obj.id); addItem(targetType === "rock" ? "stone" : "wood", 1);
                 spawnFloatingText(obj.x, obj.y, targetType === "rock" ? "+1 SLATE" : "+1 ASHWOOD", "#e8d5ab");
                 broadcastEvent({ type: "break", id: obj.id });
               }
@@ -1066,30 +1174,32 @@
     }
 
     canvas.addEventListener("mousedown", (e) => {
-      if (!lobbyOverlay.classList.contains("hidden") || tradeOverlay.classList.contains("open")) return;
+      if (!lobbyOverlay.classList.contains("hidden") || tradeOverlay.classList.contains("open") || questOverlay.classList.contains("open")) return;
       if (e.button === 0) triggerSwing();
     });
 
-    // =========================================================================
-    // 5. INPUT HANDLING
-    // =========================================================================
     const keys = new Set();
     window.addEventListener("keydown", (e) => {
       if (document.activeElement === roomInput) return;
       if (e.key === "Escape") {
         if (tradeOverlay.classList.contains("open")) { tradeOverlay.classList.remove("open"); return; }
+        if (questOverlay.classList.contains("open")) { questOverlay.classList.remove("open"); return; }
         if (document.activeElement === chatInput) { chatInput.blur(); return; }
       }
       if (e.key === "Enter" && isConnected && document.activeElement !== chatInput) {
         e.preventDefault(); keys.clear(); chatInput.focus(); return;
       }
       if (document.activeElement === chatInput) return;
-
       if (e.key >= "1" && e.key <= "8") { selectSlot(parseInt(e.key, 10) - 1); return; }
-      if (e.code === "Space") { e.preventDefault(); triggerSwing(); return; }
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) doJump(role === "p1" ? players.p1 : players.p2);
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === "q") { dropSelectedItem(); return; }
       if (k === "e") { handleInteract(); return; }
+      if (k === "f") { triggerSwing(); return; }
       if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
         e.preventDefault(); keys.add(k);
       }
@@ -1097,65 +1207,42 @@
     window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
     window.addEventListener("blur", () => keys.clear());
     window.addEventListener("wheel", (e) => {
-      if (document.activeElement === chatInput || tradeOverlay.classList.contains("open")) return;
+      if (document.activeElement === chatInput || tradeOverlay.classList.contains("open") || questOverlay.classList.contains("open")) return;
       selectSlot((selectedSlot + (e.deltaY > 0 ? 1 : -1) + 8) % 8);
     }, { passive: true });
 
-    // Chat
     function addChatMessage(senderRole, text) {
-      const clean = text.trim().slice(0, 140);
-      if (!clean) return;
-      const p = senderRole === "p1" ? players.p1 : players.p2;
-      p.chatText = clean; p.chatTimer = 5.0;
-      const div = document.createElement("div");
-      div.className = "chat-msg";
-      const sp = document.createElement("span");
-      sp.className = senderRole === "p1" ? "sender-p1" : "sender-p2";
+      const clean = text.trim().slice(0, 140); if (!clean) return;
+      const p = senderRole === "p1" ? players.p1 : players.p2; p.chatText = clean; p.chatTimer = 5;
+      const div = document.createElement("div"); div.className = "chat-msg";
+      const sp = document.createElement("span"); sp.className = senderRole === "p1" ? "sender-p1" : "sender-p2";
       sp.textContent = senderRole === "p1" ? "P1:" : "P2:";
       div.appendChild(sp); div.appendChild(document.createTextNode(clean));
       chatMessages.appendChild(div);
       while (chatMessages.children.length > 25) chatMessages.removeChild(chatMessages.firstChild);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-
     chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      chatInput.value = ""; chatInput.blur();
-      if (!text) return;
-      addChatMessage(role, text);
-      broadcastEvent({ type: "chat", text });
+      e.preventDefault(); const text = chatInput.value.trim(); chatInput.value = ""; chatInput.blur();
+      if (!text) return; addChatMessage(role, text); broadcastEvent({ type: "chat", text });
     });
 
     // =========================================================================
     // 6. FIREBASE + WEBRTC
     // =========================================================================
-    function generateCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
-    }
+    function generateCode() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
     function roomUrl(room, path = "") { return `${FIREBASE_DB_URL}/rooms/${room}${path}.json`; }
-    async function fbSet(room, path, data) {
-      const res = await fetch(roomUrl(room, path), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (!res.ok) throw new Error(`Firebase write failed (${res.status})`);
-    }
-    async function fbPush(room, path, data) {
-      await fetch(roomUrl(room, path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-    }
-    function fbSubscribe(room, path, onUpdate) {
-      if (signalStream) signalStream.close();
-      signalStream = new EventSource(roomUrl(room, path));
-      const h = (e) => { if (!e.data || e.data === "null") return; try { onUpdate(JSON.parse(e.data)); } catch {} };
+    async function fbSet(room, path, data) { const r = await fetch(roomUrl(room, path), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); if (!r.ok) throw new Error(`Firebase write failed (${r.status})`); }
+    async function fbPush(room, path, data) { await fetch(roomUrl(room, path), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); }
+    function fbSubscribe(room, path, cb) {
+      if (signalStream) signalStream.close(); signalStream = new EventSource(roomUrl(room, path));
+      const h = (e) => { if (!e.data || e.data === "null") return; try { cb(JSON.parse(e.data)); } catch {} };
       signalStream.addEventListener("put", h); signalStream.addEventListener("patch", h);
     }
     function closeSignaling() { if (signalStream) { signalStream.close(); signalStream = null; } }
     async function flushIceQueue() {
       if (!peerConnection || !peerConnection.remoteDescription) return;
-      while (pendingIceCandidates.length > 0) {
-        try { await peerConnection.addIceCandidate(new RTCIceCandidate(pendingIceCandidates.shift())); } catch {}
-      }
+      while (pendingIceCandidates.length > 0) { try { await peerConnection.addIceCandidate(new RTCIceCandidate(pendingIceCandidates.shift())); } catch {} }
     }
     function resetLobby(msg) {
       isConnected = false; pendingIceCandidates = []; processedKeys.clear(); closeSignaling();
@@ -1164,17 +1251,13 @@
     }
     function attachMoveChannel(dc) {
       moveChannel = dc;
-      moveChannel.onopen = () => {
-        isConnected = true; lobbyOverlay.classList.add("hidden"); chatContainer.classList.add("visible"); closeSignaling();
-      };
+      moveChannel.onopen = () => { isConnected = true; lobbyOverlay.classList.add("hidden"); chatContainer.classList.add("visible"); closeSignaling(); };
       moveChannel.onmessage = (event) => {
         try {
-          const d = JSON.parse(event.data);
-          const remote = role === "p1" ? players.p2 : players.p1;
-          remote.targetX = d[0]; remote.targetY = d[1]; remote.targetAngle = d[2];
-          remote.moving = d[3] === 1; remote.itemId = d[4] || null;
-          if (d[5] === 1 && remote.swingTime <= 0.05) remote.swingTime = SWING_DURATION;
-          remote.ridingHorseId = d[6] || null;
+          const d = JSON.parse(event.data), rp = role === "p1" ? players.p2 : players.p1;
+          rp.targetX = d[0]; rp.targetY = d[1]; rp.targetAngle = d[2]; rp.moving = d[3] === 1;
+          rp.itemId = d[4] || null; if (d[5] === 1 && rp.swingTime <= 0.05) rp.swingTime = SWING_DURATION;
+          rp.ridingHorseId = d[6] || null; rp.targetZ = d[7] || 0;
         } catch {}
       };
       moveChannel.onclose = () => resetLobby("Phantom returned home.");
@@ -1186,65 +1269,47 @@
           const data = JSON.parse(event.data);
           if (data.type === "break") brokenNodes.add(data.id);
           else if (data.type === "drop") droppedItems.push(data.drop);
-          else if (data.type === "pickup") {
-            const idx = droppedItems.findIndex(d => d.id === data.id);
-            if (idx !== -1) droppedItems.splice(idx, 1);
-          } else if (data.type === "saddle") {
-            const h = horses.find(x => x.id === data.horseId);
-            if (h) { h.saddled = true; h.tied = false; }
-          } else if (data.type === "trader_hit") {
-            trader.hp = data.hp; trader.hurtTimer = 0.25;
-          } else if (data.type === "trader_dead") {
-            trader.alive = false; trader.respawnTimer = 45; horses.forEach(h => (h.tied = false));
-          } else if (data.type === "chat") {
-            addChatMessage(role === "p1" ? "p2" : "p1", data.text);
-          }
+          else if (data.type === "pickup") { const i = droppedItems.findIndex(d => d.id === data.id); if (i !== -1) droppedItems.splice(i, 1); }
+          else if (data.type === "saddle") { const h = horses.find(x => x.id === data.horseId); if (h) { h.saddled = true; h.tied = false; } }
+          else if (data.type === "trader_hit") { trader.hp = data.hp; trader.hurtTimer = 0.25; }
+          else if (data.type === "trader_dead") { trader.alive = false; trader.respawnTimer = 45; horses.forEach(h => (h.tied = false)); }
+          else if (data.type === "chat") addChatMessage(role === "p1" ? "p2" : "p1", data.text);
         } catch {}
       };
     }
     function createPeerConnection(room, myRole) {
-      const pc = new RTCPeerConnection(RTC_CONFIG);
-      pendingIceCandidates = [];
+      const pc = new RTCPeerConnection(RTC_CONFIG); pendingIceCandidates = [];
       const icePath = myRole === "p1" ? "/hostCandidates" : "/guestCandidates";
       pc.onicecandidate = (e) => { if (e.candidate) fbPush(room, icePath, e.candidate.toJSON()).catch(console.error); };
       pc.oniceconnectionstatechange = () => {
         if (pc.iceConnectionState === "checking") (myRole === "p1" ? hostStatus : lobbyStatus).textContent = "Negotiating P2P / TURN…";
-        else if (pc.iceConnectionState === "failed") resetLobby("Summoning failed. Try again.");
+        else if (pc.iceConnectionState === "failed") resetLobby("Summoning failed.");
       };
       return pc;
     }
     async function processCandidates(obj) {
       if (!obj || typeof obj !== "object") return;
       for (const [key, cand] of Object.entries(obj)) {
-        if (!cand || processedKeys.has(key)) continue;
-        processedKeys.add(key);
-        if (peerConnection && peerConnection.remoteDescription) {
-          try { await peerConnection.addIceCandidate(new RTCIceCandidate(cand)); } catch {}
-        } else pendingIceCandidates.push(cand);
+        if (!cand || processedKeys.has(key)) continue; processedKeys.add(key);
+        if (peerConnection && peerConnection.remoteDescription) { try { await peerConnection.addIceCandidate(new RTCIceCandidate(cand)); } catch {} }
+        else pendingIceCandidates.push(cand);
       }
     }
-
     makeLobbyBtn.addEventListener("click", async () => {
-      role = "p1"; processedKeys.clear(); currentRoom = generateCode();
-      roomCodeDisplay.textContent = currentRoom; hostPanel.classList.add("active");
-      hostStatus.textContent = "Kindling sign…"; makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true;
+      role = "p1"; processedKeys.clear(); currentRoom = generateCode(); roomCodeDisplay.textContent = currentRoom;
+      hostPanel.classList.add("active"); hostStatus.textContent = "Kindling sign…"; makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true;
       try {
         peerConnection = createPeerConnection(currentRoom, "p1");
         attachMoveChannel(peerConnection.createDataChannel("move", { ordered: false, maxRetransmits: 0 }));
         attachChatChannel(peerConnection.createDataChannel("chat", { ordered: true }));
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
+        const offer = await peerConnection.createOffer(); await peerConnection.setLocalDescription(offer);
         await fbSet(currentRoom, "", { offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now() });
         hostStatus.textContent = "Awaiting phantom…";
         fbSubscribe(currentRoom, "", async (msg) => {
-          const path = msg.path || "/", data = msg.data;
-          if (!data) return;
+          const path = msg.path || "/", data = msg.data; if (!data) return;
           if ((path === "/" && data.answer) || path === "/answer") {
             const ans = path === "/" ? data.answer : data;
-            if (!peerConnection.currentRemoteDescription) {
-              await peerConnection.setRemoteDescription(new RTCSessionDescription(ans));
-              await flushIceQueue();
-            }
+            if (!peerConnection.currentRemoteDescription) { await peerConnection.setRemoteDescription(new RTCSessionDescription(ans)); await flushIceQueue(); }
           }
           if (path === "/" && data.guestCandidates) await processCandidates(data.guestCandidates);
           else if (path === "/guestCandidates") await processCandidates(data);
@@ -1252,41 +1317,138 @@
         });
       } catch (err) { resetLobby(err.message); }
     });
-
-    copyCodeBtn.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(currentRoom); copyCodeBtn.textContent = "Copied!"; setTimeout(() => copyCodeBtn.textContent = "Copy", 1400); } catch {}
-    });
-
+    copyCodeBtn.addEventListener("click", async () => { try { await navigator.clipboard.writeText(currentRoom); copyCodeBtn.textContent = "Copied!"; setTimeout(() => copyCodeBtn.textContent = "Copy", 1400); } catch {} });
     joinLobbyBtn.addEventListener("click", async () => {
-      const code = roomInput.value.trim().toUpperCase();
-      if (code.length !== 6) { lobbyStatus.textContent = "Enter 6-char sign."; return; }
-      role = "p2"; processedKeys.clear(); currentRoom = code;
-      makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true; lobbyStatus.textContent = "Seeking sign…";
+      const code = roomInput.value.trim().toUpperCase(); if (code.length !== 6) { lobbyStatus.textContent = "Enter 6-char sign."; return; }
+      role = "p2"; processedKeys.clear(); currentRoom = code; makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true; lobbyStatus.textContent = "Seeking sign…";
       try {
-        const res = await fetch(roomUrl(currentRoom));
-        const roomData = await res.json();
+        const res = await fetch(roomUrl(currentRoom)); const roomData = await res.json();
         if (!roomData || !roomData.offer) { resetLobby("Sign not found."); return; }
         peerConnection = createPeerConnection(currentRoom, "p2");
-        peerConnection.ondatachannel = (e) => {
-          if (e.channel.label === "move") attachMoveChannel(e.channel);
-          else if (e.channel.label === "chat") attachChatChannel(e.channel);
-        };
+        peerConnection.ondatachannel = (e) => { if (e.channel.label === "move") attachMoveChannel(e.channel); else if (e.channel.label === "chat") attachChatChannel(e.channel); };
         await peerConnection.setRemoteDescription(new RTCSessionDescription(roomData.offer));
         if (roomData.hostCandidates) await processCandidates(roomData.hostCandidates);
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
+        const answer = await peerConnection.createAnswer(); await peerConnection.setLocalDescription(answer);
         await fbSet(currentRoom, "/answer", { type: answer.type, sdp: answer.sdp });
         fbSubscribe(currentRoom, "/hostCandidates", async (msg) => {
-          if (!msg.data) return;
-          if (msg.path === "/") await processCandidates(msg.data);
-          else await processCandidates({ [msg.path.slice(1)]: msg.data });
+          if (!msg.data) return; if (msg.path === "/") await processCandidates(msg.data); else await processCandidates({ [msg.path.slice(1)]: msg.data });
         });
       } catch (err) { resetLobby(err.message); }
     });
 
     // =========================================================================
-    // 7. RENDERING (Hollow Merchant, Warhorses, Knights, Deadwood, Slate)
+    // 7. RENDERING
     // =========================================================================
+    function drawVillage(camX, camY) {
+      const vx = VILLAGE.x - camX, vy = VILLAGE.y - camY, r = VILLAGE.r;
+      if (vx < -r - 80 || vx > width + r + 80 || vy < -r - 80 || vy > height + r + 80) return;
+
+      ctx.save();
+      ctx.fillStyle = "#2b2722";
+      ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill();
+
+      VILLAGE.farms.forEach(f => {
+        const fx = f.x - camX, fy = f.y - camY;
+        ctx.fillStyle = "#3b2c1e"; ctx.fillRect(fx - f.w / 2, fy - f.h / 2, f.w, f.h);
+        ctx.strokeStyle = "#54412e"; ctx.lineWidth = 2; ctx.strokeRect(fx - f.w / 2, fy - f.h / 2, f.w, f.h);
+        ctx.fillStyle = "#7a6f3d";
+        for (let row = -f.h / 2 + 8; row < f.h / 2 - 4; row += 10) {
+          ctx.fillRect(fx - f.w / 2 + 6, fy + row, f.w - 12, 4);
+        }
+      });
+
+      const wx = VILLAGE.well.x - camX, wy = VILLAGE.well.y - camY;
+      ctx.fillStyle = "#4f5452"; ctx.beginPath(); ctx.arc(wx, wy, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1d2e2b"; ctx.beginPath(); ctx.arc(wx, wy, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3d2c1e"; ctx.fillRect(wx - 18, wy - 28, 36, 5);
+
+      VILLAGE.houses.forEach(h => {
+        const hx = h.x - camX, hy = h.y - camY;
+        ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(hx - h.w / 2 + 6, hy - h.h / 2 + 8, h.w, h.h);
+        ctx.fillStyle = "#423a31"; ctx.fillRect(hx - h.w / 2, hy - h.h / 2, h.w, h.h);
+        ctx.fillStyle = "#2b211a"; ctx.fillRect(hx - h.w / 2 - 4, hy - h.h / 2 - 4, h.w + 8, h.h - 6);
+        ctx.fillStyle = "#d9923d"; ctx.fillRect(hx - 6, hy + h.h / 2 - 10, 12, 6);
+      });
+
+      ctx.strokeStyle = "#4d4a44"; ctx.lineWidth = 22; ctx.lineCap = "butt";
+      const gap = 0.24;
+      const arcs = [
+        [0 + gap, Math.PI * 0.5 - gap],
+        [Math.PI * 0.5 + gap, Math.PI - gap],
+        [Math.PI + gap, Math.PI * 2 - gap]
+      ];
+      arcs.forEach(([a0, a1]) => { ctx.beginPath(); ctx.arc(vx, vy, r, a0, a1); ctx.stroke(); });
+      ctx.strokeStyle = "#706b61"; ctx.lineWidth = 4;
+      arcs.forEach(([a0, a1]) => { ctx.beginPath(); ctx.arc(vx, vy, r, a0, a1); ctx.stroke(); });
+
+      VILLAGE.gates.forEach(g => {
+        [-gap, gap].forEach(off => {
+          const px = vx + Math.cos(g + off) * r, py = vy + Math.sin(g + off) * r;
+          ctx.fillStyle = "#36332e"; ctx.fillRect(px - 10, py - 10, 20, 20);
+          ctx.fillStyle = "#e08734"; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+      ctx.restore();
+    }
+
+    function drawVillager(v, sx, sy) {
+      ctx.save(); ctx.translate(sx, sy);
+      ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(0, 11, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = v.color; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#9c8f7d"; ctx.beginPath(); ctx.arc(0, -2, 6.5, 0, Math.PI * 2); ctx.fill();
+      const q = quests[v.questId];
+      if (q.status === "available") { ctx.font = 'bold 12px monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#f2c94c"; ctx.fillText("!", 0, -18); }
+      else if (q.status === "active") { ctx.font = 'bold 12px monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#a3c2d4"; ctx.fillText("?", 0, -18); }
+      ctx.restore();
+      const lp = role === "p1" ? players.p1 : players.p2;
+      if (Math.hypot(v.x - lp.x, v.y - lp.y) < 62 && !questOverlay.classList.contains("open")) {
+        ctx.font = '8px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#e8d5ab";
+        ctx.fillText(`[E] ${v.name}`, sx, sy - 30);
+      }
+    }
+
+    function drawLamp(obj, sx, sy, now) {
+      const f = Math.sin(now * 0.008 + obj.phase) * 0.12;
+      const g = ctx.createRadialGradient(sx, sy - 14, 4, sx, sy - 14, 92 + f * 40);
+      g.addColorStop(0, "rgba(255,155,60,0.34)"); g.addColorStop(1, "rgba(255,120,30,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy - 14, 96, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#2b2824"; ctx.fillRect(sx - 2.5, sy - 20, 5, 22);
+      ctx.fillStyle = "#ffb84d"; ctx.beginPath(); ctx.arc(sx, sy - 20, 4 + f * 2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawTent(obj, sx, sy, now) {
+      const looted = lootedTents.has(obj.id);
+      const f = Math.sin(now * 0.006 + obj.phase) * 0.1;
+      if (!looted) {
+        const g = ctx.createRadialGradient(sx + 20, sy + 6, 4, sx + 20, sy + 6, 80);
+        g.addColorStop(0, "rgba(240,145,60,0.32)"); g.addColorStop(1, "rgba(240,120,40,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx + 20, sy + 6, 80, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.beginPath(); ctx.ellipse(sx, sy + 14, 28, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = looted ? "#262124" : "#3d2226";
+      ctx.beginPath(); ctx.moveTo(sx, sy - 28); ctx.lineTo(sx - 26, sy + 14); ctx.lineTo(sx + 26, sy + 14); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#6e5c4a"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#120e0f"; ctx.beginPath(); ctx.moveTo(sx, sy - 6); ctx.lineTo(sx - 9, sy + 14); ctx.lineTo(sx + 9, sy + 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#2b2119"; ctx.fillRect(sx + 20, sy - 6, 3, 18);
+      if (!looted) { ctx.fillStyle = "#ffae42"; ctx.beginPath(); ctx.arc(sx + 21.5, sy - 8, 3.5 + f * 3, 0, Math.PI * 2); ctx.fill(); }
+      const lp = role === "p1" ? players.p1 : players.p2;
+      if (!looted && Math.hypot(obj.x - lp.x, obj.y - lp.y) < 68) {
+        ctx.font = '8px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#e8d5ab";
+        ctx.fillText("[E] LOOT TENT", sx, sy - 38);
+      }
+    }
+
+    function drawMountain(obj, sx, sy) {
+      const r = obj.r;
+      ctx.fillStyle = "rgba(0,0,0,0.52)"; ctx.beginPath(); ctx.ellipse(sx + 10, sy + 14, r * 1.05, r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#2b2926";
+      ctx.beginPath(); ctx.moveTo(sx, sy - r * 1.15); ctx.lineTo(sx - r, sy + r * 0.45); ctx.lineTo(sx + r, sy + r * 0.45); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#3f3c37";
+      ctx.beginPath(); ctx.moveTo(sx, sy - r * 1.15); ctx.lineTo(sx - r * 0.25, sy + r * 0.45); ctx.lineTo(sx + r, sy + r * 0.45); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#7a7770";
+      ctx.beginPath(); ctx.moveTo(sx, sy - r * 1.15); ctx.lineTo(sx - r * 0.28, sy - r * 0.62); ctx.lineTo(sx + r * 0.28, sy - r * 0.62); ctx.closePath(); ctx.fill();
+    }
+
     function drawRockNode(obj, sx, sy) {
       const ox = (nodeShake.get(obj.id) || 0) > 0 ? Math.sin(nodeShake.get(obj.id) * 55) * 4 : 0;
       ctx.save(); ctx.translate(sx + ox, sy); ctx.rotate(obj.rot);
@@ -1298,88 +1460,71 @@
 
     function drawTreeNode(obj, sx, sy) {
       const ox = (nodeShake.get(obj.id) || 0) > 0 ? Math.sin(nodeShake.get(obj.id) * 55) * 5 : 0;
-      const r = obj.r;
+      const r = obj.r, b = obj.biome || 0;
+      const base = b === 1 ? "#121a13" : b === 2 ? "#16211c" : b === 3 ? "#211914" : "#1c1713";
+      const shades = b === 1 ? ["#19261b", "#203022", "#283b2b"] : b === 2 ? ["#1e2e27", "#263b32", "#30473d"] : b === 3 ? ["#2e231c", "#3b2c22", "#4a3629"] : ["#26201a", "#302820", "#3a3027"];
       ctx.save(); ctx.translate(sx + ox, sy);
       ctx.fillStyle = "rgba(0,0,0,0.48)"; ctx.beginPath(); ctx.ellipse(8, 10, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1c1713"; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      const shades = ["#26201a", "#302820", "#3a3027"];
+      ctx.fillStyle = base; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 + (obj.seed % 1);
         ctx.fillStyle = shades[i % shades.length];
         ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.38 - 1.5, Math.sin(a) * r * 0.38 - 1.5, r * 0.52, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = "rgba(180,165,140,0.1)"; ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.25, r * 0.42, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    function drawHorse(h, sx, sy) {
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.fillStyle = "rgba(0,0,0,0.48)";
-      ctx.beginPath(); ctx.ellipse(0, 12, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.rotate(h.angle);
-
-      ctx.fillStyle = h.mane;
-      ctx.fillRect(-14, -10, 6, 4); ctx.fillRect(8, -10, 6, 4);
-      ctx.fillRect(-14, 6, 6, 4); ctx.fillRect(8, 6, 6, 4);
-
-      ctx.fillStyle = h.color;
-      ctx.beginPath(); ctx.roundRect(-18, -9, 34, 18, 7); ctx.fill();
-
-      ctx.fillStyle = h.mane;
-      ctx.beginPath(); ctx.ellipse(-20, 0, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = h.color;
-      ctx.beginPath(); ctx.ellipse(18, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#0a0a0a";
-      ctx.beginPath(); ctx.arc(21, -2.5, 1.2, 0, Math.PI * 2); ctx.arc(21, 2.5, 1.2, 0, Math.PI * 2); ctx.fill();
-
-      if (h.saddled) {
-        ctx.fillStyle = "#5c2d17";
-        ctx.beginPath(); ctx.roundRect(-7, -8, 14, 16, 3); ctx.fill();
-        ctx.fillStyle = "#d4b87e";
-        ctx.fillRect(-2, -7, 4, 14);
+    function drawEnemy(en, sx, sy) {
+      ctx.save(); ctx.translate(sx, sy);
+      if (en.type === "ghost") {
+        ctx.globalAlpha = 0.78;
+        ctx.fillStyle = en.hurtTimer > 0 ? "#d9e8f0" : "#7fa4b8";
+        ctx.beginPath(); ctx.arc(0, -4, 13, Math.PI, 0); ctx.lineTo(13, 12); ctx.lineTo(-13, 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#10181f"; ctx.fillRect(-5, -6, 3, 4); ctx.fillRect(2, -6, 3, 4);
+      } else {
+        ctx.fillStyle = "rgba(0,0,0,0.48)"; ctx.beginPath(); ctx.ellipse(0, 12, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = en.hurtTimer > 0 ? "#a82a1e" : "#3b4f34";
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1a1714"; ctx.fillRect(-7, -5, 4, 3); ctx.fillRect(3, -5, 4, 3);
       }
       ctx.restore();
+      ctx.fillStyle = "#111"; ctx.fillRect(sx - 14, sy - 24, 28, 4);
+      ctx.fillStyle = en.type === "ghost" ? "#8ab4cc" : "#a8382c";
+      ctx.fillRect(sx - 13, sy - 23, 26 * (en.hp / en.maxHp), 2);
+    }
 
+    function drawHorse(h, sx, sy) {
+      ctx.save(); ctx.translate(sx, sy);
+      ctx.fillStyle = "rgba(0,0,0,0.48)"; ctx.beginPath(); ctx.ellipse(0, 12, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(h.angle);
+      ctx.fillStyle = h.mane; ctx.fillRect(-14, -10, 6, 4); ctx.fillRect(8, -10, 6, 4); ctx.fillRect(-14, 6, 6, 4); ctx.fillRect(8, 6, 6, 4);
+      ctx.fillStyle = h.color; ctx.beginPath(); ctx.roundRect(-18, -9, 34, 18, 7); ctx.fill();
+      ctx.fillStyle = h.mane; ctx.beginPath(); ctx.ellipse(-20, 0, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = h.color; ctx.beginPath(); ctx.ellipse(18, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+      if (h.saddled) { ctx.fillStyle = "#5c2d17"; ctx.beginPath(); ctx.roundRect(-7, -8, 14, 16, 3); ctx.fill(); ctx.fillStyle = "#d4b87e"; ctx.fillRect(-2, -7, 4, 14); }
+      ctx.restore();
       const lp = role === "p1" ? players.p1 : players.p2;
       if (!lp.ridingHorseId && Math.hypot(h.x - lp.x, h.y - lp.y) < 58) {
-        ctx.font = '8px "Press Start 2P", monospace';
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#e8d5ab";
+        ctx.font = '8px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#e8d5ab";
         ctx.fillText(h.saddled ? "[E] RIDE" : "[E] SADDLE", sx, sy - 26);
       }
     }
 
     function drawTrader(sx, sy) {
       if (!trader.alive) return;
-      ctx.save();
-      ctx.translate(sx, sy);
-
-      ctx.fillStyle = "rgba(0,0,0,0.52)";
-      ctx.beginPath(); ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
-
+      ctx.save(); ctx.translate(sx, sy);
+      ctx.fillStyle = "rgba(0,0,0,0.52)"; ctx.beginPath(); ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
       ctx.rotate(trader.angle);
-      ctx.fillStyle = trader.hurtTimer > 0 ? "#a82a1e" : "#421e1a";
-      ctx.beginPath(); ctx.ellipse(0, 0, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#9a8255"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(2, 0, 9, -1.5, 1.5); ctx.stroke();
-
+      ctx.fillStyle = trader.hurtTimer > 0 ? "#a82a1e" : "#421e1a"; ctx.beginPath(); ctx.ellipse(0, 0, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#9a8255"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(2, 0, 9, -1.5, 1.5); ctx.stroke();
       ctx.fillStyle = "#7a6f62"; ctx.beginPath(); ctx.arc(2, 0, 8.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#261c1a"; ctx.beginPath(); ctx.arc(-1, 0, 9, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
       ctx.fillStyle = "#e89f43"; ctx.beginPath(); ctx.arc(7.5, -3, 1.35, 0, Math.PI * 2); ctx.arc(7.5, 3, 1.35, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-
-      if (trader.hp < trader.maxHp) {
-        ctx.fillStyle = "#0e0c0a"; ctx.fillRect(sx - 18, sy - 34, 36, 5);
-        ctx.fillStyle = "#9c2419"; ctx.fillRect(sx - 17, sy - 33, 34 * (trader.hp / trader.maxHp), 3);
-      }
-
+      if (trader.hp < trader.maxHp) { ctx.fillStyle = "#0e0c0a"; ctx.fillRect(sx - 18, sy - 34, 36, 5); ctx.fillStyle = "#9c2419"; ctx.fillRect(sx - 17, sy - 33, 34 * (trader.hp / trader.maxHp), 3); }
       const lp = role === "p1" ? players.p1 : players.p2;
       if (Math.hypot(trader.x - lp.x, trader.y - lp.y) < 75 && !tradeOverlay.classList.contains("open")) {
-        ctx.font = '8px "Press Start 2P", monospace';
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#e8d5ab";
+        ctx.font = '8px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#e8d5ab";
         ctx.fillText("[E] BARTER", sx, sy - (trader.hp < trader.maxHp ? 42 : 28));
       }
     }
@@ -1404,56 +1549,49 @@
       const bob = p.moving ? Math.sin(p.walkTime * 11) * 2 : 0;
       const swing = p.moving ? Math.sin(p.walkTime * 11) * 6 : 0;
       const toolSwing = p.swingTime > 0 ? Math.sin((1 - p.swingTime / SWING_DURATION) * Math.PI) * 1.45 : 0;
+      const scale = 1 + Math.min(p.z / 180, 0.28);
+
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.beginPath(); ctx.ellipse(sx, sy + 12, Math.max(8, 15 - p.z * 0.08), Math.max(4, 7.5 - p.z * 0.04), 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
-      ctx.translate(sx, sy);
-
-      if (isInWater(p.x, p.y) && !p.ridingHorseId) {
-        ctx.strokeStyle = "rgba(180,200,190,0.35)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.ellipse(0, 8, 16 + Math.sin(p.walkTime * 6) * 3, 8, 0, 0, Math.PI * 2); ctx.stroke();
-      } else {
-        ctx.fillStyle = "rgba(0,0,0,0.5)";
-        ctx.beginPath(); ctx.ellipse(0, 12, 15, 7.5, 0, 0, Math.PI * 2); ctx.fill();
-      }
-
+      ctx.translate(sx, sy - p.z);
+      ctx.scale(scale, scale);
       ctx.rotate(p.angle);
       ctx.translate(0, -bob * 0.45);
       ctx.fillStyle = "#261f19";
       ctx.beginPath(); ctx.ellipse(-swing * 0.85, -7, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(swing * 0.85, 7, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
-
       drawHeldItem(p.itemId, toolSwing);
-
       ctx.fillStyle = p.colors.bodyDark; ctx.beginPath(); ctx.ellipse(-1, 0, 11.5, 13.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = p.colors.body; ctx.beginPath(); ctx.ellipse(1, 0, 10, 11.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = p.colors.trim; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(2, 0, 7.5, -Math.PI * 0.65, Math.PI * 0.65); ctx.stroke();
       ctx.fillStyle = p.colors.skin; ctx.beginPath(); ctx.arc(2, 0, 8.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#111"; ctx.fillRect(6, -5, 3, 10); // Knight visor slit
+      ctx.fillStyle = "#111"; ctx.fillRect(6, -5, 3, 10);
       ctx.fillStyle = p.colors.hat; ctx.beginPath(); ctx.arc(0.5, 0, 8.2, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
       ctx.restore();
     }
 
     function drawSpeechBubble(p, sx, sy) {
       if (!p.chatText || p.chatTimer <= 0) return;
-      ctx.save();
-      ctx.globalAlpha = p.chatTimer < 0.7 ? p.chatTimer / 0.7 : 1;
+      ctx.save(); ctx.globalAlpha = p.chatTimer < 0.7 ? p.chatTimer / 0.7 : 1;
       ctx.font = "600 12px sans-serif";
       const text = p.chatText.length > 48 ? p.chatText.slice(0, 45) + "…" : p.chatText;
       const bw = Math.min(180, ctx.measureText(text).width + 20);
-      ctx.fillStyle = "rgba(18, 15, 12, 0.94)"; ctx.strokeStyle = "#8a734a"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(sx - bw / 2, sy - 54, bw, 24, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(18,15,12,0.94)"; ctx.strokeStyle = "#8a734a"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(sx - bw / 2, sy - 54 - p.z, bw, 24, 3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#e8d5ab"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(text, sx, sy - 42, bw - 10);
+      ctx.fillText(text, sx, sy - 42 - p.z, bw - 10);
       ctx.restore();
     }
 
     // =========================================================================
-    // 8. MAIN GAME LOOP
+    // 8. MAIN LOOP
     // =========================================================================
     function lerpAngle(a, b, t) { return a + (((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * t; }
 
     function updateLocalPlayer(p, dx, dy, dt) {
-      const inWater = isInWater(p.x, p.y);
+      const inWater = isInWater(p.x, p.y) && p.z === 0;
       const baseSpeed = p.ridingHorseId ? HORSE_SPEED : WALK_SPEED;
       const spd = baseSpeed * (inWater ? WATER_MULT : 1);
 
@@ -1464,6 +1602,12 @@
         p.angle = Math.atan2(dy, dx);
         p.moving = true;
       } else p.moving = false;
+
+      if (p.z > 0 || p.vz > 0) {
+        p.z += p.vz * dt;
+        p.vz -= GRAVITY * dt;
+        if (p.z <= 0) { p.z = 0; p.vz = 0; p.jumpsLeft = 2; }
+      }
 
       p.walkTime += dt;
       const active = inventory[selectedSlot];
@@ -1485,34 +1629,40 @@
           const a = Math.random() * Math.PI * 2, d = Math.random() * 90;
           trader.wanderTarget = { x: trader.homeX + Math.cos(a) * d, y: trader.homeY + Math.sin(a) * d };
         }
-        const dx = trader.wanderTarget.x - trader.x, dy = trader.wanderTarget.y - trader.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 6) {
-          trader.x += (dx / dist) * 38 * dt;
-          trader.y += (dy / dist) * 38 * dt;
-          trader.angle = Math.atan2(dy, dx);
-        }
+        const dx = trader.wanderTarget.x - trader.x, dy = trader.wanderTarget.y - trader.y, dist = Math.hypot(dx, dy);
+        if (dist > 6) { trader.x += (dx / dist) * 38 * dt; trader.y += (dy / dist) * 38 * dt; trader.angle = Math.atan2(dy, dx); }
       } else {
         trader.respawnTimer -= dt;
-        if (trader.respawnTimer <= 0) {
-          trader.alive = true; trader.hp = trader.maxHp;
-          trader.x = trader.homeX; trader.y = trader.homeY;
-        }
+        if (trader.respawnTimer <= 0) { trader.alive = true; trader.hp = trader.maxHp; trader.x = trader.homeX; trader.y = trader.homeY; }
       }
-
       horses.forEach((h, idx) => {
         if (h.rider) return;
         if (h.tied && trader.alive) {
-          const tx = trader.x + (idx === 0 ? -42 : 42);
-          const ty = trader.y - 34;
+          const tx = trader.x + (idx === 0 ? -42 : 42), ty = trader.y - 34;
           const dx = tx - h.x, dy = ty - h.y, d = Math.hypot(dx, dy);
-          if (d > 26) {
-            h.x += (dx / d) * Math.min(d, 70 * dt);
-            h.y += (dy / d) * Math.min(d, 70 * dt);
-            h.angle = Math.atan2(dy, dx);
-          }
+          if (d > 26) { h.x += (dx / d) * Math.min(d, 70 * dt); h.y += (dy / d) * Math.min(d, 70 * dt); h.angle = Math.atan2(dy, dx); }
         }
       });
+    }
+
+    let orcSpawnTimer = 2;
+    function updateEnemies(lp, dt) {
+      orcSpawnTimer -= dt;
+      if (orcSpawnTimer <= 0 && enemies.filter(e => e.type === "orc").length < 5) {
+        orcSpawnTimer = 6;
+        if (getForestBiome(lp.x, lp.y) > 0) {
+          const a = Math.random() * Math.PI * 2, d = 240 + Math.random() * 140;
+          enemies.push({ id: `o_${enemySeq++}`, type: "orc", x: lp.x + Math.cos(a) * d, y: lp.y + Math.sin(a) * d, hp: 5, maxHp: 5, hurtTimer: 0, speed: 68 });
+        }
+      }
+      for (const en of enemies) {
+        if (en.hurtTimer > 0) en.hurtTimer -= dt;
+        const dx = lp.x - en.x, dy = lp.y - en.y, d = Math.hypot(dx, dy);
+        if (d > 24 && d < 420) {
+          en.x += (dx / d) * en.speed * dt;
+          en.y += (dy / d) * en.speed * dt;
+        }
+      }
     }
 
     function resize() {
@@ -1525,8 +1675,7 @@
 
     let lastTime = performance.now();
     function loop(now) {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
 
       let wasdX = 0, wasdY = 0;
       if (keys.has("w")) wasdY -= 1; if (keys.has("s")) wasdY += 1;
@@ -1541,20 +1690,16 @@
       if (isConnected) {
         updateLocalPlayer(lp, wasdX || arrX, wasdY || arrY, dt);
         const smooth = 1 - Math.exp(-16 * dt);
-        rp.x += (rp.targetX - rp.x) * smooth;
-        rp.y += (rp.targetY - rp.y) * smooth;
-        rp.angle = lerpAngle(rp.angle, rp.targetAngle, smooth);
-        rp.walkTime += dt;
+        rp.x += (rp.targetX - rp.x) * smooth; rp.y += (rp.targetY - rp.y) * smooth;
+        rp.z += (rp.targetZ - rp.z) * smooth;
+        rp.angle = lerpAngle(rp.angle, rp.targetAngle, smooth); rp.walkTime += dt;
         if (rp.swingTime > 0) rp.swingTime = Math.max(0, rp.swingTime - dt);
-        if (rp.ridingHorseId) {
-          const h = horses.find(x => x.id === rp.ridingHorseId);
-          if (h) { h.x = rp.x; h.y = rp.y; h.angle = rp.angle; }
-        }
+        if (rp.ridingHorseId) { const h = horses.find(x => x.id === rp.ridingHorseId); if (h) { h.x = rp.x; h.y = rp.y; h.angle = rp.angle; } }
         if (moveChannel && moveChannel.readyState === "open" && now - lastSendTime > 40) {
           lastSendTime = now;
           moveChannel.send(JSON.stringify([
             Math.round(lp.x), Math.round(lp.y), Math.round(lp.angle * 100) / 100,
-            lp.moving ? 1 : 0, lp.itemId, lp.swingTime > SWING_DURATION * 0.7 ? 1 : 0, lp.ridingHorseId
+            lp.moving ? 1 : 0, lp.itemId, lp.swingTime > SWING_DURATION * 0.7 ? 1 : 0, lp.ridingHorseId, Math.round(lp.z)
           ]));
         }
       } else {
@@ -1563,16 +1708,17 @@
       }
 
       updateTraderAndHorses(dt);
+      updateEnemies(lp, dt);
+
+      if (Math.hypot(lp.x - VILLAGE.x, lp.y - VILLAGE.y) < VILLAGE.r) biomeHud.textContent = "Walled Village";
+      else if (isInLake(lp.x, lp.y)) biomeHud.textContent = "Great Lake";
+      else biomeHud.textContent = BIOME_NAMES[getForestBiome(lp.x, lp.y)];
 
       for (let i = droppedItems.length - 1; i >= 0; i--) {
-        const d = droppedItems[i];
-        d.bob += dt * 4;
+        const d = droppedItems[i]; d.bob += dt * 4;
         if (d.pickupDelay > 0) { d.pickupDelay -= dt; continue; }
-        if (Math.hypot(d.x - lp.x, d.y - lp.y) < 32) {
-          if (addItem(d.itemId, 1)) {
-            droppedItems.splice(i, 1);
-            broadcastEvent({ type: "pickup", id: d.id });
-          }
+        if (Math.hypot(d.x - lp.x, d.y - lp.y) < 32 && addItem(d.itemId, 1)) {
+          droppedItems.splice(i, 1); broadcastEvent({ type: "pickup", id: d.id });
         }
       }
 
@@ -1592,29 +1738,26 @@
         }
       }
 
+      drawVillage(camera.x, camera.y);
+
       if (trader.alive) {
         ctx.strokeStyle = "#594833"; ctx.lineWidth = 2;
-        horses.forEach(h => {
-          if (!h.tied) return;
-          ctx.beginPath();
-          ctx.moveTo(trader.x - camera.x, trader.y - camera.y);
-          ctx.lineTo(h.x - camera.x, h.y - camera.y);
-          ctx.stroke();
-        });
+        horses.forEach(h => { if (!h.tied) return; ctx.beginPath(); ctx.moveTo(trader.x - camera.x, trader.y - camera.y); ctx.lineTo(h.x - camera.x, h.y - camera.y); ctx.stroke(); });
       }
 
       droppedItems.forEach(d => {
         const sx = d.x - camera.x, sy = d.y - camera.y + Math.sin(d.bob) * 3;
         ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(sx, d.y - camera.y + 8, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = d.itemId === "coin" ? "#e6d8be" : d.itemId === "stone" ? "#6e7370" : "#5c422c";
-        ctx.strokeStyle = "#0e0c0a"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(sx - 7, sy - 7, 14, 14, 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#0e0c0a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(sx - 7, sy - 7, 14, 14, 2); ctx.fill(); ctx.stroke();
       });
 
       const list = [
         { y: players.p1.y, kind: "player", p: players.p1 },
         { y: players.p2.y, kind: "player", p: players.p2 },
-        ...horses.map(h => ({ y: h.y - 1, kind: "horse", h }))
+        ...horses.map(h => ({ y: h.y - 1, kind: "horse", h })),
+        ...VILLAGE.villagers.map(v => ({ y: v.y, kind: "villager", v })),
+        ...enemies.map(en => ({ y: en.y, kind: "enemy", en }))
       ];
       if (trader.alive) list.push({ y: trader.y, kind: "trader" });
       for (let cy = sCy; cy <= eCy; cy++) {
@@ -1628,7 +1771,12 @@
       for (const it of list) {
         if (it.kind === "player") drawCharacter(it.p, it.p.x - camera.x, it.p.y - camera.y - (it.p.ridingHorseId ? 10 : 0));
         else if (it.kind === "horse") drawHorse(it.h, it.h.x - camera.x, it.h.y - camera.y);
+        else if (it.kind === "villager") drawVillager(it.v, it.v.x - camera.x, it.v.y - camera.y);
+        else if (it.kind === "enemy") drawEnemy(it.en, it.en.x - camera.x, it.en.y - camera.y);
         else if (it.kind === "trader") drawTrader(trader.x - camera.x, trader.y - camera.y);
+        else if (it.kind === "lamp") drawLamp(it.obj, it.obj.x - camera.x, it.obj.y - camera.y, now);
+        else if (it.kind === "tent") drawTent(it.obj, it.obj.x - camera.x, it.obj.y - camera.y, now);
+        else if (it.kind === "mountain") drawMountain(it.obj, it.obj.x - camera.x, it.obj.y - camera.y);
         else if (it.kind === "rock") drawRockNode(it.obj, it.obj.x - camera.x, it.obj.y - camera.y);
         else drawTreeNode(it.obj, it.obj.x - camera.x, it.obj.y - camera.y);
       }
@@ -1639,41 +1787,30 @@
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i]; pt.life -= dt;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
-        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
-        ctx.globalAlpha = pt.life / pt.maxLife;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; ctx.globalAlpha = pt.life / pt.maxLife;
         if (pt.type === "chip") { ctx.fillStyle = pt.color; ctx.fillRect(pt.x - camera.x, pt.y - camera.y, pt.size, pt.size); }
         else { ctx.font = '9px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#000"; ctx.fillText(pt.text, pt.x - camera.x + 1, pt.y - camera.y + 1); ctx.fillStyle = pt.color; ctx.fillText(pt.text, pt.x - camera.x, pt.y - camera.y); }
       }
       ctx.globalAlpha = 1;
 
-      // Drifting ash & ember overlay
       for (const e of embers) {
-        e.x += e.vx * dt;
-        e.y += e.vy * dt;
+        e.x += e.vx * dt; e.y += e.vy * dt;
         if (e.y < -10) { e.y = height + 10; e.x = Math.random() * width; }
-        if (e.x < -10) e.x = width + 10;
-        if (e.x > width + 10) e.x = -10;
-        ctx.globalAlpha = e.alpha;
-        ctx.fillStyle = e.isEmber ? "#e07a34" : "#9c9487";
-        ctx.fillRect(e.x, e.y, e.size, e.size);
+        if (e.x < -10) e.x = width + 10; if (e.x > width + 10) e.x = -10;
+        ctx.globalAlpha = e.alpha; ctx.fillStyle = e.isEmber ? "#e07a34" : "#9c9487"; ctx.fillRect(e.x, e.y, e.size, e.size);
       }
       ctx.globalAlpha = 1;
 
-      // Dark atmospheric vignette
-      const vig = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.3, width / 2, height / 2, Math.max(width, height) * 0.72);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(5,4,3,0.68)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, width, height);
+      const vig = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.32, width / 2, height / 2, Math.max(width, height) * 0.74);
+      vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(5,4,3,0.62)");
+      ctx.fillStyle = vig; ctx.fillRect(0, 0, width, height);
 
       drawMinimap(lp, rp);
       requestAnimationFrame(loop);
     }
 
-    renderHotbar();
-    resize();
-    camera.x = players.p1.x - width / 2;
-    camera.y = players.p1.y - height / 2;
+    renderHotbar(); resize();
+    camera.x = players.p1.x - width / 2; camera.y = players.p1.y - height / 2;
     requestAnimationFrame(loop);
   </script>
 </body>
