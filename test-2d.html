@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meadow Walk — Infinite WebRTC Multiplayer</title>
+  <title>Ash & Ember — WebRTC Multiplayer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     * {
       margin: 0;
@@ -18,8 +18,8 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: #2f5e34;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0e0c0a;
+      font-family: "Cinzel", Georgia, serif;
       user-select: none;
     }
 
@@ -50,59 +50,67 @@
 
     .lobby-card {
       pointer-events: auto;
-      background: rgba(22, 34, 24, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 26px 28px;
-      width: 310px;
-      color: #f4f7f2;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      background: rgba(14, 12, 10, 0.94);
+      border: 1px solid #9a8255;
+      border-radius: 4px;
+      padding: 28px 30px;
+      width: 320px;
+      color: #e6dcc8;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(154, 130, 85, 0.08);
       text-align: center;
     }
 
     .lobby-title {
-      font-size: 1.2rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
-      margin-bottom: 18px;
-      color: #f9e8a2;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: #d4b87e;
+      text-shadow: 0 2px 10px rgba(212, 184, 126, 0.25);
     }
 
     .btn {
       width: 100%;
       padding: 11px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      border: 1px solid #75613e;
+      border-radius: 2px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
       cursor: pointer;
+      transition: filter 0.15s ease, transform 0.08s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #f2c94c, #d99b26); color: #1e1b10; }
-    .btn-secondary { background: linear-gradient(135deg, #4cb8c4, #2f80ed); color: #fff; }
-    .btn-subtle { background: rgba(255,255,255,0.14); color: #f4f7f2; width: auto; padding: 8px 14px; font-size: 0.85rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #5e4722, #382913); color: #f0dfb8; border-color: #b5975a; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.18); }
+    .btn-secondary { background: linear-gradient(180deg, #5c1e18, #36100d); color: #f0d7d3; border-color: #9c4037; }
+    .btn-secondary:hover:not(:disabled) { filter: brightness(1.2); }
+    .btn-subtle { background: rgba(154, 130, 85, 0.14); color: #e6dcc8; border-color: #6b5a3c; width: auto; padding: 7px 14px; font-size: 0.78rem; }
 
-    .divider { height: 1px; background: rgba(255,255,255,0.12); margin: 16px 0; }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, #6b5a3c, transparent); margin: 18px 0; }
     .join-row { display: flex; gap: 8px; }
 
     #room-input {
-      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.3);
-      color: #fff; font-size: 0.95rem; font-weight: 600; letter-spacing: 2px;
-      text-transform: uppercase; text-align: center; outline: none;
+      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 2px;
+      border: 1px solid #6b5a3c; background: rgba(0, 0, 0, 0.6);
+      color: #f0dfb8; font-family: monospace; font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; text-align: center; outline: none;
     }
-    #room-input:focus { border-color: #4cb8c4; }
+    #room-input:focus { border-color: #d4b87e; }
 
     #host-panel {
-      margin-top: 14px; padding: 12px; border-radius: 10px;
-      background: rgba(0,0,0,0.28); border: 1px solid rgba(242,201,76,0.35);
+      margin-top: 14px; padding: 12px; border-radius: 2px;
+      background: rgba(0, 0, 0, 0.45); border: 1px solid #6b5a3c;
       display: none;
     }
     #host-panel.active { display: block; }
     .code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    #room-code-display { font-family: monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: 3px; color: #f9e8a2; }
-    .status-text { font-size: 0.82rem; color: rgba(244,247,242,0.8); min-height: 1.2em; margin-top: 10px; }
+    #room-code-display { font-family: monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: 3px; color: #e8cd90; }
+    .status-text { font-family: -apple-system, sans-serif; font-size: 0.78rem; color: #a69a82; min-height: 1.2em; margin-top: 10px; }
 
     /* Trade Menu Overlay */
     #trade-overlay {
@@ -111,37 +119,38 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.65);
       z-index: 25;
     }
     #trade-overlay.open { display: flex; }
 
     .trade-card {
-      background: #1f2e22;
-      border: 3px solid #6b8568;
-      border-radius: 10px;
-      padding: 18px 20px;
-      width: 380px;
+      background: #13110e;
+      border: 2px solid #8a734a;
+      border-radius: 3px;
+      padding: 20px 22px;
+      width: 400px;
       max-width: calc(100vw - 24px);
-      color: #fff6d1;
+      color: #e6dcc8;
       font-family: "Press Start 2P", "Courier New", monospace;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.85), inset 0 0 28px rgba(0,0,0,0.7);
     }
 
     .trade-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: 10px;
+      color: #d4b87e;
       margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 2px solid #3c543a;
+      border-bottom: 1px solid #4d412d;
     }
 
     .trade-close {
-      background: #a83c32;
-      color: #fff;
-      border: 2px solid #e06c62;
+      background: #4f1a15;
+      color: #f0d7d3;
+      border: 1px solid #9c4037;
       padding: 4px 8px;
       font-family: inherit;
       font-size: 9px;
@@ -158,48 +167,49 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #2b3f2f;
-      border: 2px solid #486346;
-      padding: 8px 10px;
+      background: #1c1915;
+      border: 1px solid #4a3f2d;
+      padding: 9px 10px;
       font-size: 8px;
       gap: 8px;
     }
 
-    .trade-desc { line-height: 1.5; }
-    .trade-sub { color: #a7d1a4; font-size: 7px; display: block; margin-top: 2px; }
+    .trade-desc { line-height: 1.5; color: #e8dec8; }
+    .trade-sub { color: #b59a6a; font-size: 7px; display: block; margin-top: 3px; }
 
     .trade-btn {
-      background: #d99b26;
-      color: #1c180a;
-      border: 2px solid #fff0a8;
+      background: #4a381d;
+      color: #f2dfb1;
+      border: 1px solid #a88d59;
       padding: 6px 10px;
       font-family: inherit;
       font-size: 8px;
       cursor: pointer;
       white-space: nowrap;
     }
-    .trade-btn:hover:not(:disabled) { filter: brightness(1.1); }
-    .trade-btn:disabled { background: #4a574b; border-color: #667567; color: #a0ad9f; cursor: not-allowed; }
+    .trade-btn:hover:not(:disabled) { filter: brightness(1.22); }
+    .trade-btn:disabled { background: #26231f; border-color: #3d3830; color: #6e6759; cursor: not-allowed; }
 
-    /* Top-Left Coin Display */
+    /* Top-Left Souls Counter */
     #coin-hud {
       position: fixed;
       top: 16px;
       left: 16px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      background: rgba(20, 30, 20, 0.84);
-      border: 2px solid #596f56;
-      border-radius: 8px;
+      gap: 9px;
+      padding: 8px 14px;
+      background: rgba(14, 12, 10, 0.88);
+      border: 1px solid #8a734a;
+      border-radius: 2px;
       font-family: "Press Start 2P", "Courier New", monospace;
       font-size: 10px;
-      color: #ffd84d;
+      color: #e6d19e;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.65);
       z-index: 12;
     }
 
-    /* 8-Slot Pixelated Hotbar */
+    /* 8-Slot Hotbar */
     #hotbar-wrap {
       position: fixed;
       bottom: 16px;
@@ -208,17 +218,18 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       z-index: 12;
     }
 
     #hotbar-label {
-      font-family: "Press Start 2P", "Courier New", monospace;
-      font-size: 10px;
-      letter-spacing: 0.5px;
-      color: #fff6c9;
-      text-shadow: 0 2px 0 #1b2419, 1px 0 0 #1b2419, -1px 0 0 #1b2419, 0 -1px 0 #1b2419;
-      min-height: 12px;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #e8d5ab;
+      text-shadow: 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.9);
+      min-height: 16px;
       pointer-events: none;
     }
 
@@ -226,41 +237,41 @@
       display: flex;
       gap: 6px;
       padding: 6px;
-      background: rgba(20, 30, 20, 0.84);
-      border: 3px solid #3c4f3b;
-      border-radius: 8px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      background: rgba(14, 12, 10, 0.9);
+      border: 2px solid #594b34;
+      border-radius: 3px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.75);
     }
 
     .inv-slot {
       position: relative;
       width: 50px;
       height: 50px;
-      background: rgba(38, 52, 38, 0.9);
-      border: 2px solid #596f56;
-      border-radius: 5px;
+      background: rgba(28, 25, 21, 0.95);
+      border: 1px solid #4d412e;
+      border-radius: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
-    .inv-slot:hover { background: rgba(54, 72, 54, 0.95); }
+    .inv-slot:hover { background: rgba(42, 37, 30, 0.98); }
     .inv-slot.active {
-      border-color: #f9d84a;
-      background: rgba(88, 92, 52, 0.92);
-      box-shadow: 0 0 0 2px #1c1a0e;
+      border-color: #d4b87e;
+      background: rgba(66, 54, 33, 0.92);
+      box-shadow: 0 0 0 1px #000, inset 0 0 10px rgba(212, 184, 126, 0.25);
       transform: translateY(-2px);
     }
 
     .slot-key {
       position: absolute; top: 3px; left: 4px;
       font-family: "Press Start 2P", "Courier New", monospace;
-      font-size: 7px; color: rgba(255,255,255,0.65);
+      font-size: 7px; color: rgba(212, 184, 126, 0.55);
     }
     .slot-count {
       position: absolute; bottom: 3px; right: 4px;
       font-family: "Press Start 2P", "Courier New", monospace;
-      font-size: 8px; color: #fff; text-shadow: 1px 1px 0 #111;
+      font-size: 8px; color: #f0e6d2; text-shadow: 1px 1px 0 #000;
     }
     .inv-slot svg { width: 30px; height: 30px; shape-rendering: crispEdges; }
 
@@ -281,34 +292,35 @@
     #chat-messages { display: flex; flex-direction: column; gap: 4px; max-height: 145px; overflow-y: auto; scrollbar-width: none; }
     #chat-messages::-webkit-scrollbar { display: none; }
     .chat-msg {
-      background: rgba(18, 28, 20, 0.8); color: #f4f7f2; padding: 5px 9px;
-      border-radius: 8px; font-size: 0.8rem; line-height: 1.3;
+      background: rgba(14, 12, 10, 0.85); color: #e6dcc8; padding: 5px 9px;
+      border-left: 2px solid #8a734a; border-radius: 2px;
+      font-family: -apple-system, sans-serif; font-size: 0.78rem; line-height: 1.3;
       word-break: break-word; width: fit-content; max-width: 100%;
     }
-    .chat-msg .sender-p1 { color: #f9e8a2; font-weight: 700; margin-right: 5px; }
-    .chat-msg .sender-p2 { color: #8ee6f5; font-weight: 700; margin-right: 5px; }
+    .chat-msg .sender-p1 { color: #e0be70; font-weight: 700; margin-right: 5px; }
+    .chat-msg .sender-p2 { color: #a3c2d4; font-weight: 700; margin-right: 5px; }
     #chat-form { display: flex; gap: 6px; pointer-events: auto; }
     #chat-input {
-      flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.22); background: rgba(18,28,20,0.84);
-      color: #fff; font-size: 0.8rem; outline: none; user-select: text;
+      flex: 1; min-width: 0; padding: 7px 10px; border-radius: 2px;
+      border: 1px solid #594b34; background: rgba(14, 12, 10, 0.9);
+      color: #f0e6d2; font-family: -apple-system, sans-serif; font-size: 0.78rem; outline: none; user-select: text;
     }
     #chat-send-btn {
-      padding: 7px 10px; border: none; border-radius: 8px;
-      background: #f2c94c; color: #1e1b10; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+      padding: 7px 12px; border: 1px solid #9a8255; border-radius: 2px;
+      background: #3d2f18; color: #f0dfb8; font-family: "Cinzel", serif; font-weight: 700; font-size: 0.72rem; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <!-- Coin HUD -->
+  <!-- Souls Counter HUD -->
   <div id="coin-hud">
     <svg width="16" height="16" viewBox="0 0 16 16" style="shape-rendering:crispEdges;">
-      <rect x="4" y="2" width="8" height="12" fill="#e6a817"/>
-      <rect x="2" y="4" width="12" height="8" fill="#e6a817"/>
-      <rect x="4" y="4" width="8" height="8" fill="#ffd94a"/>
-      <rect x="7" y="5" width="2" height="6" fill="#fff6b8"/>
+      <rect x="6" y="2" width="4" height="12" fill="#8f897d"/>
+      <rect x="4" y="4" width="8" height="8" fill="#d9d2c3"/>
+      <rect x="6" y="5" width="4" height="6" fill="#fffaf0"/>
+      <rect x="7" y="1" width="2" height="2" fill="#e6a817"/>
     </svg>
     <span id="coin-count">10</span>
   </div>
@@ -316,22 +328,22 @@
   <!-- Lobby Overlay -->
   <div id="lobby-overlay">
     <div class="lobby-card">
-      <div class="lobby-title">Meadow Walk</div>
-      <button id="make-lobby-btn" class="btn btn-primary">Make Lobby</button>
+      <div class="lobby-title">Ash & Ember</div>
+      <button id="make-lobby-btn" class="btn btn-primary">Kindle Lobby</button>
 
       <div id="host-panel">
         <div class="code-row">
           <span id="room-code-display">------</span>
           <button id="copy-code-btn" class="btn btn-subtle">Copy</button>
         </div>
-        <div id="host-status" class="status-text" style="margin-top:0;">Waiting for Player 2…</div>
+        <div id="host-status" class="status-text" style="margin-top:0;">Awaiting phantom…</div>
       </div>
 
       <div class="divider"></div>
 
       <div class="join-row">
-        <input id="room-input" type="text" maxlength="6" placeholder="CODE" autocomplete="off" />
-        <button id="join-lobby-btn" class="btn btn-secondary" style="width:auto; padding:10px 18px;">Join</button>
+        <input id="room-input" type="text" maxlength="6" placeholder="SIGN" autocomplete="off" />
+        <button id="join-lobby-btn" class="btn btn-secondary" style="width:auto; padding:10px 18px;">Summon</button>
       </div>
       <div id="lobby-status" class="status-text"></div>
     </div>
@@ -341,7 +353,7 @@
   <div id="trade-overlay">
     <div class="trade-card">
       <div class="trade-header">
-        <span>WANDERING TRADER</span>
+        <span>HOLLOW MERCHANT</span>
         <button id="trade-close-btn" class="trade-close">X</button>
       </div>
       <div class="trade-list" id="trade-list"></div>
@@ -352,12 +364,12 @@
   <div id="chat-container">
     <div id="chat-messages"></div>
     <form id="chat-form" autocomplete="off">
-      <input id="chat-input" type="text" maxlength="140" placeholder="Enter to chat…" />
+      <input id="chat-input" type="text" maxlength="140" placeholder="Enter to speak…" />
       <button id="chat-send-btn" type="submit">Send</button>
     </form>
   </div>
 
-  <!-- 8-Slot Pixelated Hotbar -->
+  <!-- 8-Slot Hotbar -->
   <div id="hotbar-wrap">
     <div id="hotbar-label">WOOD PICKAXE</div>
     <div id="hotbar"></div>
@@ -421,18 +433,29 @@
     const HORSE_SPEED = 420;
     const SWING_DURATION = 0.24;
 
+    // Ambient floating ash / ember specks
+    const embers = Array.from({ length: 28 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vy: -(12 + Math.random() * 24),
+      vx: -10 + Math.random() * 20,
+      size: 1.5 + Math.random() * 2,
+      isEmber: Math.random() > 0.62,
+      alpha: 0.25 + Math.random() * 0.5
+    }));
+
     // Pixelated SVG Icons
     const ICONS = {
-      wood_pickaxe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#6e472b"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="7" width="2" height="2" fill="#6e472b"/><rect x="9" y="5" width="2" height="2" fill="#8c5c38"/><rect x="7" y="1" width="5" height="2" fill="#a67449"/><rect x="5" y="2" width="2" height="2" fill="#7a5131"/><rect x="11" y="3" width="2" height="5" fill="#7a5131"/></svg>`,
-      wood_axe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#6e472b"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="7" width="2" height="2" fill="#6e472b"/><rect x="9" y="5" width="2" height="2" fill="#8c5c38"/><rect x="8" y="2" width="4" height="2" fill="#b5835a"/><rect x="10" y="4" width="4" height="3" fill="#8f5f3b"/><rect x="11" y="7" width="2" height="2" fill="#6e472b"/></svg>`,
-      wood_sword: `<svg viewBox="0 0 16 16"><rect x="2" y="12" width="2" height="2" fill="#4f331d"/><rect x="4" y="10" width="2" height="2" fill="#6e472b"/><rect x="3" y="7" width="2" height="2" fill="#8c5c38"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="11" width="2" height="2" fill="#8c5c38"/><rect x="6" y="7" width="2" height="2" fill="#b5835a"/><rect x="8" y="5" width="2" height="2" fill="#b5835a"/><rect x="10" y="3" width="2" height="2" fill="#cfa072"/><rect x="12" y="1" width="2" height="2" fill="#cfa072"/></svg>`,
-      stone_pickaxe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#6e472b"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="7" width="2" height="2" fill="#6e472b"/><rect x="9" y="5" width="2" height="2" fill="#8c5c38"/><rect x="7" y="1" width="5" height="2" fill="#b8c0bb"/><rect x="5" y="2" width="2" height="2" fill="#7d8580"/><rect x="11" y="3" width="2" height="5" fill="#7d8580"/><rect x="10" y="2" width="3" height="2" fill="#e1e6e3"/></svg>`,
-      stone_axe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#6e472b"/><rect x="5" y="9" width="2" height="2" fill="#8c5c38"/><rect x="7" y="7" width="2" height="2" fill="#6e472b"/><rect x="9" y="5" width="2" height="2" fill="#8c5c38"/><rect x="8" y="2" width="4" height="2" fill="#d8dee9"/><rect x="10" y="4" width="4" height="3" fill="#9ea6a1"/><rect x="11" y="7" width="3" height="2" fill="#6e7671"/></svg>`,
-      stone_sword: `<svg viewBox="0 0 16 16"><rect x="2" y="12" width="2" height="2" fill="#5a3a22"/><rect x="4" y="10" width="2" height="2" fill="#7a5131"/><rect x="3" y="7" width="2" height="2" fill="#7d8580"/><rect x="5" y="9" width="2" height="2" fill="#7d8580"/><rect x="7" y="11" width="2" height="2" fill="#7d8580"/><rect x="6" y="7" width="2" height="2" fill="#b8c0bb"/><rect x="8" y="5" width="2" height="2" fill="#b8c0bb"/><rect x="10" y="3" width="2" height="2" fill="#dce5f2"/><rect x="12" y="1" width="2" height="2" fill="#ffffff"/></svg>`,
-      stone: `<svg viewBox="0 0 16 16"><rect x="4" y="6" width="8" height="6" fill="#7d8580"/><rect x="5" y="4" width="6" height="2" fill="#9ea6a1"/><rect x="5" y="6" width="3" height="2" fill="#bcc4bf"/><rect x="8" y="9" width="4" height="3" fill="#5f6662"/></svg>`,
-      wood: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="5" fill="#6e472b"/><rect x="4" y="5" width="8" height="2" fill="#8f5f3b"/><rect x="3" y="7" width="3" height="3" fill="#c99b6d"/><rect x="4" y="8" width="1" height="1" fill="#8c5c38"/></svg>`,
-      coin: `<svg viewBox="0 0 16 16"><rect x="4" y="2" width="8" height="12" fill="#e6a817"/><rect x="2" y="4" width="12" height="8" fill="#e6a817"/><rect x="4" y="4" width="8" height="8" fill="#ffd94a"/><rect x="7" y="5" width="2" height="6" fill="#fff6b8"/></svg>`,
-      saddle: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="6" fill="#8c4623"/><rect x="4" y="5" width="8" height="3" fill="#b85d2f"/><rect x="2" y="8" width="2" height="3" fill="#5c2d15"/><rect x="12" y="8" width="2" height="3" fill="#5c2d15"/><rect x="7" y="7" width="2" height="4" fill="#ffd94a"/></svg>`
+      wood_pickaxe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#4f3723"/><rect x="5" y="9" width="2" height="2" fill="#63452c"/><rect x="7" y="7" width="2" height="2" fill="#4f3723"/><rect x="9" y="5" width="2" height="2" fill="#63452c"/><rect x="7" y="1" width="5" height="2" fill="#7d5b3e"/><rect x="5" y="2" width="2" height="2" fill="#593f29"/><rect x="11" y="3" width="2" height="5" fill="#593f29"/></svg>`,
+      wood_axe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#4f3723"/><rect x="5" y="9" width="2" height="2" fill="#63452c"/><rect x="7" y="7" width="2" height="2" fill="#4f3723"/><rect x="9" y="5" width="2" height="2" fill="#63452c"/><rect x="8" y="2" width="4" height="2" fill="#8c6747"/><rect x="10" y="4" width="4" height="3" fill="#694a30"/><rect x="11" y="7" width="2" height="2" fill="#4f3723"/></svg>`,
+      wood_sword: `<svg viewBox="0 0 16 16"><rect x="2" y="12" width="2" height="2" fill="#382516"/><rect x="4" y="10" width="2" height="2" fill="#4f3723"/><rect x="3" y="7" width="2" height="2" fill="#63452c"/><rect x="5" y="9" width="2" height="2" fill="#63452c"/><rect x="7" y="11" width="2" height="2" fill="#63452c"/><rect x="6" y="7" width="2" height="2" fill="#8c6747"/><rect x="8" y="5" width="2" height="2" fill="#8c6747"/><rect x="10" y="3" width="2" height="2" fill="#a67f5a"/><rect x="12" y="1" width="2" height="2" fill="#a67f5a"/></svg>`,
+      stone_pickaxe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#4f3723"/><rect x="5" y="9" width="2" height="2" fill="#63452c"/><rect x="7" y="7" width="2" height="2" fill="#4f3723"/><rect x="9" y="5" width="2" height="2" fill="#63452c"/><rect x="7" y="1" width="5" height="2" fill="#8b918e"/><rect x="5" y="2" width="2" height="2" fill="#595e5c"/><rect x="11" y="3" width="2" height="5" fill="#595e5c"/><rect x="10" y="2" width="3" height="2" fill="#b8bfbc"/></svg>`,
+      stone_axe: `<svg viewBox="0 0 16 16"><rect x="3" y="11" width="2" height="2" fill="#4f3723"/><rect x="5" y="9" width="2" height="2" fill="#63452c"/><rect x="7" y="7" width="2" height="2" fill="#4f3723"/><rect x="9" y="5" width="2" height="2" fill="#63452c"/><rect x="8" y="2" width="4" height="2" fill="#b0b8c2"/><rect x="10" y="4" width="4" height="3" fill="#737a76"/><rect x="11" y="7" width="3" height="2" fill="#4f5451"/></svg>`,
+      stone_sword: `<svg viewBox="0 0 16 16"><rect x="2" y="12" width="2" height="2" fill="#382516"/><rect x="4" y="10" width="2" height="2" fill="#593f29"/><rect x="3" y="7" width="2" height="2" fill="#636966"/><rect x="5" y="9" width="2" height="2" fill="#636966"/><rect x="7" y="11" width="2" height="2" fill="#636966"/><rect x="6" y="7" width="2" height="2" fill="#8b918e"/><rect x="8" y="5" width="2" height="2" fill="#8b918e"/><rect x="10" y="3" width="2" height="2" fill="#c0c8d4"/><rect x="12" y="1" width="2" height="2" fill="#e6ecf5"/></svg>`,
+      stone: `<svg viewBox="0 0 16 16"><rect x="4" y="6" width="8" height="6" fill="#5d6360"/><rect x="5" y="4" width="6" height="2" fill="#7a807d"/><rect x="5" y="6" width="3" height="2" fill="#999e9b"/><rect x="8" y="9" width="4" height="3" fill="#3d423f"/></svg>`,
+      wood: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="5" fill="#4f3622"/><rect x="4" y="5" width="8" height="2" fill="#69482e"/><rect x="3" y="7" width="3" height="3" fill="#8f6c4a"/><rect x="4" y="8" width="1" height="1" fill="#593d26"/></svg>`,
+      coin: `<svg viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="12" fill="#8f897d"/><rect x="4" y="4" width="8" height="8" fill="#d9d2c3"/><rect x="6" y="5" width="4" height="6" fill="#fffaf0"/><rect x="7" y="1" width="2" height="2" fill="#e6a817"/></svg>`,
+      saddle: `<svg viewBox="0 0 16 16"><rect x="3" y="6" width="10" height="6" fill="#5c2d17"/><rect x="4" y="5" width="8" height="3" fill="#7d3f20"/><rect x="2" y="8" width="2" height="3" fill="#3b1c0e"/><rect x="12" y="8" width="2" height="3" fill="#3b1c0e"/><rect x="7" y="7" width="2" height="4" fill="#d4b87e"/></svg>`
     };
 
     const ITEM_NAMES = {
@@ -442,13 +465,13 @@
       stone_pickaxe: "STONE PICKAXE",
       stone_axe: "STONE AXE",
       stone_sword: "STONE SWORD",
-      stone: "STONE",
-      wood: "WOOD",
-      coin: "COINS",
+      stone: "SLATE",
+      wood: "ASHWOOD",
+      coin: "SOULS",
       saddle: "SADDLE"
     };
 
-    // 8-slot Inventory (Wooden gears by default)
+    // 8-slot Inventory
     const inventory = [
       { id: "wood_pickaxe", count: 1 },
       { id: "wood_axe", count: 1 },
@@ -531,7 +554,7 @@
       renderHotbar();
     }
 
-    // Wandering Trader & 2 Horses
+    // Hollow Merchant & 2 Warhorses
     const trader = {
       x: 110, y: -45,
       homeX: 110, homeY: -45,
@@ -548,11 +571,11 @@
     const horses = [
       {
         id: "h1", x: 65, y: -75, angle: 0.4, walkTime: 0,
-        color: "#8c5633", mane: "#3b2314", saddled: false, rider: null, tied: true
+        color: "#3b322b", mane: "#1c1713", saddled: false, rider: null, tied: true
       },
       {
         id: "h2", x: 155, y: -70, angle: 2.3, walkTime: 0,
-        color: "#c99f6b", mane: "#5e4326", saddled: false, rider: null, tied: true
+        color: "#574d44", mane: "#26211c", saddled: false, rider: null, tied: true
       }
     ];
 
@@ -560,7 +583,7 @@
     const droppedItems = [];
     let dropSeq = 1;
 
-    // Players
+    // Knights (Players)
     const players = {
       p1: {
         x: -60, y: 0, targetX: -60, targetY: 0,
@@ -569,7 +592,7 @@
         itemId: "wood_pickaxe", swingTime: 0,
         ridingHorseId: null,
         chatText: "", chatTimer: 0,
-        colors: { body: "#e8b923", bodyDark: "#b58912", trim: "#fff3b0", skin: "#f4cba0", hat: "#d99b26" }
+        colors: { body: "#5c4d35", bodyDark: "#362d1e", trim: "#d4b87e", skin: "#9e9487", hat: "#423725" }
       },
       p2: {
         x: 20, y: 40, targetX: 20, targetY: 40,
@@ -578,7 +601,7 @@
         itemId: "wood_pickaxe", swingTime: 0,
         ridingHorseId: null,
         chatText: "", chatTimer: 0,
-        colors: { body: "#2899b8", bodyDark: "#1a6880", trim: "#b8f2ff", skin: "#f1c298", hat: "#1f7a96" }
+        colors: { body: "#3d4854", bodyDark: "#212830", trim: "#b0c4d4", skin: "#9e9487", hat: "#2c343d" }
       }
     };
 
@@ -604,12 +627,12 @@
     // 2. TRADER SHOP
     // =========================================================================
     const TRADES = [
-      { label: "SELL 2 WOOD", sub: "+5 COINS", costId: "wood", cost: 2, gainId: "coin", gain: 5 },
-      { label: "SELL 2 STONE", sub: "+8 COINS", costId: "stone", cost: 2, gainId: "coin", gain: 8 },
-      { label: "STONE PICKAXE", sub: "15 COINS (FAST MINE)", costId: "coin", cost: 15, gainId: "stone_pickaxe", gain: 1 },
-      { label: "STONE AXE", sub: "15 COINS (FAST CHOP)", costId: "coin", cost: 15, gainId: "stone_axe", gain: 1 },
-      { label: "STONE SWORD", sub: "20 COINS (2X DMG)", costId: "coin", cost: 20, gainId: "stone_sword", gain: 1 },
-      { label: "SADDLE", sub: "30 COINS (RIDE HORSE)", costId: "coin", cost: 30, gainId: "saddle", gain: 1 }
+      { label: "SELL 2 ASHWOOD", sub: "+5 SOULS", costId: "wood", cost: 2, gainId: "coin", gain: 5 },
+      { label: "SELL 2 SLATE", sub: "+8 SOULS", costId: "stone", cost: 2, gainId: "coin", gain: 8 },
+      { label: "STONE PICKAXE", sub: "15 SOULS (FAST MINE)", costId: "coin", cost: 15, gainId: "stone_pickaxe", gain: 1 },
+      { label: "STONE AXE", sub: "15 SOULS (FAST CHOP)", costId: "coin", cost: 15, gainId: "stone_axe", gain: 1 },
+      { label: "STONE SWORD", sub: "20 SOULS (2X DMG)", costId: "coin", cost: 20, gainId: "stone_sword", gain: 1 },
+      { label: "SADDLE", sub: "30 SOULS (RIDE STEED)", costId: "coin", cost: 30, gainId: "saddle", gain: 1 }
     ];
 
     function renderTrades() {
@@ -621,13 +644,13 @@
         row.innerHTML = `<div class="trade-desc">${t.label}<span class="trade-sub">${t.sub}</span></div>`;
         const btn = document.createElement("button");
         btn.className = "trade-btn";
-        btn.textContent = "TRADE";
+        btn.textContent = "BARTER";
         btn.disabled = !canAfford;
         btn.onclick = () => {
           if (getItemCount(t.costId) < t.cost) return;
           removeItem(t.costId, t.cost);
           addItem(t.gainId, t.gain);
-          spawnFloatingText(trader.x, trader.y - 24, `+${t.gain} ${ITEM_NAMES[t.gainId]}`, "#ffd94a");
+          spawnFloatingText(trader.x, trader.y - 24, `+${t.gain} ${ITEM_NAMES[t.gainId]}`, "#e6d19e");
         };
         row.appendChild(btn);
         tradeList.appendChild(row);
@@ -643,7 +666,7 @@
     tradeCloseBtn.onclick = () => tradeOverlay.classList.remove("open");
 
     // =========================================================================
-    // 3. FAST DETERMINISTIC WORLD & WATER DETECTION
+    // 3. ASHEN WORLD & MURKY WATER DETECTION
     // =========================================================================
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 
@@ -761,24 +784,24 @@
       for (let ty = 0; ty < CHUNK_SIZE; ty += tile) {
         for (let tx = 0; tx < CHUNK_SIZE; tx += tile) {
           const n = valueNoise(ox + tx + 16, oy + ty + 16, 0.0032, 11);
-          c.fillStyle = n > 0.66 ? "#6db04d" : n > 0.5 ? "#5b9e41" : n > 0.34 ? "#4b8a36" : "#3f792f";
+          c.fillStyle = n > 0.66 ? "#2e2b26" : n > 0.5 ? "#26231f" : n > 0.34 ? "#1f1d19" : "#181613";
           c.fillRect(tx, ty, tile + 0.5, tile + 0.5);
         }
       }
-      const patchColors = ["#77bb56", "#468033", "#68aa49", "#83c45f"];
+      const patchColors = ["#38342d", "#1c1a16", "#2b2822", "#3b362e"];
       for (let i = 0; i < 14; i++) {
         c.save();
         c.translate(rand() * CHUNK_SIZE, rand() * CHUNK_SIZE);
         c.rotate(rand() * Math.PI);
         c.fillStyle = patchColors[Math.floor(rand() * patchColors.length)];
-        c.globalAlpha = 0.16 + rand() * 0.12;
+        c.globalAlpha = 0.22 + rand() * 0.14;
         c.beginPath(); c.ellipse(0, 0, 26 + rand() * 52, 18 + rand() * 34, 0, 0, Math.PI * 2); c.fill();
         c.restore();
       }
       c.globalAlpha = 1;
 
       function drawRoad(horizontal) {
-        [{ col: "rgba(62,46,26,0.22)", w: 72 }, { col: "#b4905d", w: 60 }, { col: "#cba772", w: 46 }, { col: "#d9ba88", w: 22 }].forEach(l => {
+        [{ col: "rgba(0,0,0,0.45)", w: 74 }, { col: "#36312a", w: 60 }, { col: "#453f36", w: 46 }, { col: "#544c41", w: 22 }].forEach(l => {
           c.beginPath(); c.strokeStyle = l.col; c.lineWidth = l.w; c.lineCap = "round"; c.lineJoin = "round";
           if (horizontal) {
             for (let lx = -16; lx <= CHUNK_SIZE + 16; lx += 16) {
@@ -801,15 +824,15 @@
         c.save();
         c.translate(pond.lx, pond.ly);
         c.rotate(pond.rot);
-        c.fillStyle = "#8a7552";
+        c.fillStyle = "#332f29";
         c.beginPath(); c.ellipse(0, 0, pond.rx + 9, pond.ry + 7, 0, 0, Math.PI * 2); c.fill();
         const wg = c.createRadialGradient(-pond.rx * 0.2, -pond.ry * 0.2, 6, 0, 0, pond.rx);
-        wg.addColorStop(0, "#63cada"); wg.addColorStop(0.58, "#3999b0"); wg.addColorStop(1, "#246980");
+        wg.addColorStop(0, "#2f403c"); wg.addColorStop(0.58, "#1e2926"); wg.addColorStop(1, "#121817");
         c.fillStyle = wg;
         c.beginPath(); c.ellipse(0, 0, pond.rx, pond.ry, 0, 0, Math.PI * 2); c.fill();
-        c.strokeStyle = "rgba(255,255,255,0.28)"; c.lineWidth = 2.5;
+        c.strokeStyle = "rgba(180,200,190,0.12)"; c.lineWidth = 2;
         c.beginPath(); c.ellipse(-pond.rx * 0.14, -pond.ry * 0.12, pond.rx * 0.62, pond.ry * 0.5, 0, 0.3, 2.2); c.stroke();
-        c.fillStyle = "#4fa846";
+        c.fillStyle = "#2b362b";
         c.beginPath(); c.arc(pond.rx * 0.28, -pond.ry * 0.18, 12, 0.25, Math.PI * 2 - 0.25); c.lineTo(pond.rx * 0.28, -pond.ry * 0.18); c.fill();
         c.restore();
       }
@@ -821,23 +844,27 @@
         return dx * dx + dy * dy < 1;
       };
 
-      c.strokeStyle = "#2d5d21"; c.lineWidth = 1.8; c.lineCap = "round";
+      // Dead grass / ash tufts
+      c.strokeStyle = "#3d372e"; c.lineWidth = 1.6; c.lineCap = "round";
       for (let i = 0; i < 32; i++) {
         const lx = rand() * CHUNK_SIZE, ly = rand() * CHUNK_SIZE;
         if (inPond(lx, ly, 10) || getDistToRoad(ox + lx, oy + ly) < 34) continue;
         c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx - 3, ly - 7); c.moveTo(lx, ly); c.lineTo(lx + 1, ly - 9); c.moveTo(lx, ly); c.lineTo(lx + 4, ly - 6); c.stroke();
       }
-      const cols = ["#fff4b8", "#ffffff", "#ffadc6", "#ffd166", "#c7e7ff"];
-      for (let i = 0; i < 18; i++) {
+      // Pale grave flowers & faint embers
+      const cols = ["#787266", "#8c3b32", "#a89d8a", "#524c42", "#c46b2f"];
+      for (let i = 0; i < 16; i++) {
         const lx = rand() * CHUNK_SIZE, ly = rand() * CHUNK_SIZE;
         if (inPond(lx, ly, 14) || getDistToRoad(ox + lx, oy + ly) < 36) continue;
         c.fillStyle = cols[Math.floor(rand() * cols.length)];
-        for (let p = 0; p < 5; p++) {
-          const a = (p / 5) * Math.PI * 2;
-          c.beginPath(); c.arc(lx + Math.cos(a) * 3, ly + Math.sin(a) * 3, 2, 0, Math.PI * 2); c.fill();
+        c.globalAlpha = 0.65;
+        for (let p = 0; p < 4; p++) {
+          const a = (p / 4) * Math.PI * 2;
+          c.beginPath(); c.arc(lx + Math.cos(a) * 2.5, ly + Math.sin(a) * 2.5, 1.6, 0, Math.PI * 2); c.fill();
         }
-        c.fillStyle = "#f2b705"; c.beginPath(); c.arc(lx, ly, 1.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#d4a359"; c.beginPath(); c.arc(lx, ly, 1.2, 0, Math.PI * 2); c.fill();
       }
+      c.globalAlpha = 1;
     }
 
     // Offscreen-cached Minimap
@@ -851,22 +878,22 @@
       if (Math.hypot(cx - mmLastX, cy - mmLastY) < 32) return;
       mmLastX = cx; mmLastY = cy;
       const scale = MM_SIZE / MM_WORLD_SPAN;
-      mmCtx.fillStyle = "#3f792f"; mmCtx.fillRect(0, 0, MM_SIZE, MM_SIZE);
+      mmCtx.fillStyle = "#1c1a16"; mmCtx.fillRect(0, 0, MM_SIZE, MM_SIZE);
       const step = 6;
       for (let py = 0; py < MM_SIZE; py += step) {
         for (let px = 0; px < MM_SIZE; px += step) {
           const wx = cx + (px - MM_SIZE / 2) / scale, wy = cy + (py - MM_SIZE / 2) / scale;
-          if (getDistToRoad(wx, wy) < 52) { mmCtx.fillStyle = "#cca872"; mmCtx.fillRect(px, py, step, step); }
+          if (getDistToRoad(wx, wy) < 52) { mmCtx.fillStyle = "#4d453b"; mmCtx.fillRect(px, py, step, step); }
           else {
             const n = valueNoise(wx, wy, 0.0032, 11);
-            if (n > 0.64) { mmCtx.fillStyle = "#62a646"; mmCtx.fillRect(px, py, step, step); }
-            else if (n < 0.36) { mmCtx.fillStyle = "#356827"; mmCtx.fillRect(px, py, step, step); }
+            if (n > 0.64) { mmCtx.fillStyle = "#2b2822"; mmCtx.fillRect(px, py, step, step); }
+            else if (n < 0.36) { mmCtx.fillStyle = "#14120f"; mmCtx.fillRect(px, py, step, step); }
           }
         }
       }
       const sCx = Math.floor((cx - MM_WORLD_SPAN / 2) / CHUNK_SIZE), eCx = Math.floor((cx + MM_WORLD_SPAN / 2) / CHUNK_SIZE);
       const sCy = Math.floor((cy - MM_WORLD_SPAN / 2) / CHUNK_SIZE), eCy = Math.floor((cy + MM_WORLD_SPAN / 2) / CHUNK_SIZE);
-      mmCtx.fillStyle = "#3ea8c2";
+      mmCtx.fillStyle = "#22302d";
       for (let ccy = sCy; ccy <= eCy; ccy++) {
         for (let ccx = sCx; ccx <= eCx; ccx++) {
           const pond = getPondInChunk(ccx, ccy);
@@ -882,26 +909,26 @@
       const mx = width - MM_SIZE - 16, my = 16, scale = MM_SIZE / MM_WORLD_SPAN, half = MM_SIZE / 2 - 8;
       updateMinimapCache(localPlayer.x, localPlayer.y);
       ctx.save();
-      ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 14); ctx.clip();
+      ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 4); ctx.clip();
       ctx.drawImage(mmCanvas, mx + (mmLastX - localPlayer.x) * scale, my + (mmLastY - localPlayer.y) * scale);
 
       if (trader.alive) {
         const tx = mx + MM_SIZE / 2 + clamp((trader.x - localPlayer.x) * scale, -half, half);
         const ty = my + MM_SIZE / 2 + clamp((trader.y - localPlayer.y) * scale, -half, half);
-        ctx.fillStyle = "#5c9eff"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.4;
+        ctx.fillStyle = "#b84339"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.arc(tx, ty, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
 
       const rpx = mx + MM_SIZE / 2 + clamp((remotePlayer.x - localPlayer.x) * scale, -half, half);
       const rpy = my + MM_SIZE / 2 + clamp((remotePlayer.y - localPlayer.y) * scale, -half, half);
-      ctx.fillStyle = role === "p1" ? "#45d1f0" : "#ffd24a"; ctx.strokeStyle = "#111f14"; ctx.lineWidth = 1.6;
+      ctx.fillStyle = role === "p1" ? "#8ca8b8" : "#d4b87e"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(rpx, rpy, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = role === "p1" ? "#ffd24a" : "#45d1f0";
+      ctx.fillStyle = role === "p1" ? "#d4b87e" : "#8ca8b8";
       ctx.beginPath(); ctx.arc(mx + MM_SIZE / 2, my + MM_SIZE / 2, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
-      ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 14); ctx.stroke();
+      ctx.strokeStyle = "#8a734a"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(mx, my, MM_SIZE, MM_SIZE, 4); ctx.stroke();
     }
 
     // =========================================================================
@@ -955,11 +982,11 @@
               removeItem("saddle", 1);
               h.saddled = true;
               h.tied = false;
-              spawnFloatingText(h.x, h.y - 20, "SADDLED!", "#ffd94a");
+              spawnFloatingText(h.x, h.y - 20, "SADDLED", "#d4b87e");
               broadcastEvent({ type: "saddle", horseId: h.id });
               return;
             } else {
-              spawnFloatingText(h.x, h.y - 20, "NEED SADDLE", "#fff");
+              spawnFloatingText(h.x, h.y - 20, "NEED SADDLE", "#d6ccb8");
               return;
             }
           } else {
@@ -990,8 +1017,8 @@
           const dmg = item.id === "stone_sword" ? 2 : 1;
           trader.hp -= dmg;
           trader.hurtTimer = 0.25;
-          spawnChips(trader.x, trader.y, "#e63946", 7);
-          spawnFloatingText(trader.x, trader.y - 20, `-${dmg}`, "#ff6b6b");
+          spawnChips(trader.x, trader.y, "#9c2419", 7);
+          spawnFloatingText(trader.x, trader.y - 20, `-${dmg}`, "#c94336");
           if (trader.hp <= 0) {
             trader.alive = false;
             trader.respawnTimer = 45;
@@ -1023,12 +1050,12 @@
               const hp = (nodeHp.get(obj.id) ?? obj.maxHp) - hitPower;
               nodeHp.set(obj.id, hp);
               nodeShake.set(obj.id, 0.22);
-              spawnChips(obj.x, obj.y, targetType === "rock" ? "#9aa39d" : "#6e472b", 6);
+              spawnChips(obj.x, obj.y, targetType === "rock" ? "#6e7370" : "#4a3322", 6);
               if (hp <= 0) {
                 brokenNodes.add(obj.id);
                 const dropId = targetType === "rock" ? "stone" : "wood";
                 addItem(dropId, 1);
-                spawnFloatingText(obj.x, obj.y, targetType === "rock" ? "+1 STONE" : "+1 WOOD", "#fff6b3");
+                spawnFloatingText(obj.x, obj.y, targetType === "rock" ? "+1 SLATE" : "+1 ASHWOOD", "#e8d5ab");
                 broadcastEvent({ type: "break", id: obj.id });
               }
               return;
@@ -1150,7 +1177,7 @@
           remote.ridingHorseId = d[6] || null;
         } catch {}
       };
-      moveChannel.onclose = () => resetLobby("Peer disconnected.");
+      moveChannel.onclose = () => resetLobby("Phantom returned home.");
     }
     function attachChatChannel(dc) {
       chatChannel = dc;
@@ -1182,7 +1209,7 @@
       pc.onicecandidate = (e) => { if (e.candidate) fbPush(room, icePath, e.candidate.toJSON()).catch(console.error); };
       pc.oniceconnectionstatechange = () => {
         if (pc.iceConnectionState === "checking") (myRole === "p1" ? hostStatus : lobbyStatus).textContent = "Negotiating P2P / TURN…";
-        else if (pc.iceConnectionState === "failed") resetLobby("Connection failed. Try again.");
+        else if (pc.iceConnectionState === "failed") resetLobby("Summoning failed. Try again.");
       };
       return pc;
     }
@@ -1200,7 +1227,7 @@
     makeLobbyBtn.addEventListener("click", async () => {
       role = "p1"; processedKeys.clear(); currentRoom = generateCode();
       roomCodeDisplay.textContent = currentRoom; hostPanel.classList.add("active");
-      hostStatus.textContent = "Creating room…"; makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true;
+      hostStatus.textContent = "Kindling sign…"; makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true;
       try {
         peerConnection = createPeerConnection(currentRoom, "p1");
         attachMoveChannel(peerConnection.createDataChannel("move", { ordered: false, maxRetransmits: 0 }));
@@ -1208,7 +1235,7 @@
         const offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
         await fbSet(currentRoom, "", { offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now() });
-        hostStatus.textContent = "Waiting for Player 2…";
+        hostStatus.textContent = "Awaiting phantom…";
         fbSubscribe(currentRoom, "", async (msg) => {
           const path = msg.path || "/", data = msg.data;
           if (!data) return;
@@ -1232,13 +1259,13 @@
 
     joinLobbyBtn.addEventListener("click", async () => {
       const code = roomInput.value.trim().toUpperCase();
-      if (code.length !== 6) { lobbyStatus.textContent = "Enter 6-char code."; return; }
+      if (code.length !== 6) { lobbyStatus.textContent = "Enter 6-char sign."; return; }
       role = "p2"; processedKeys.clear(); currentRoom = code;
-      makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true; lobbyStatus.textContent = "Fetching room…";
+      makeLobbyBtn.disabled = true; joinLobbyBtn.disabled = true; lobbyStatus.textContent = "Seeking sign…";
       try {
         const res = await fetch(roomUrl(currentRoom));
         const roomData = await res.json();
-        if (!roomData || !roomData.offer) { resetLobby("Room not found."); return; }
+        if (!roomData || !roomData.offer) { resetLobby("Sign not found."); return; }
         peerConnection = createPeerConnection(currentRoom, "p2");
         peerConnection.ondatachannel = (e) => {
           if (e.channel.label === "move") attachMoveChannel(e.channel);
@@ -1258,14 +1285,14 @@
     });
 
     // =========================================================================
-    // 7. RENDERING (Trader, Horses, Leads, Characters, Drops, Nodes)
+    // 7. RENDERING (Hollow Merchant, Warhorses, Knights, Deadwood, Slate)
     // =========================================================================
     function drawRockNode(obj, sx, sy) {
       const ox = (nodeShake.get(obj.id) || 0) > 0 ? Math.sin(nodeShake.get(obj.id) * 55) * 4 : 0;
       ctx.save(); ctx.translate(sx + ox, sy); ctx.rotate(obj.rot);
-      ctx.fillStyle = "rgba(18,35,16,0.34)"; ctx.beginPath(); ctx.ellipse(3, 5, obj.r * 1.12, obj.r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#7a827d"; ctx.beginPath(); ctx.ellipse(0, 0, obj.r * 1.05, obj.r * 0.78, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#9aa39d"; ctx.beginPath(); ctx.ellipse(-obj.r * 0.2, -obj.r * 0.18, obj.r * 0.58, obj.r * 0.38, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.beginPath(); ctx.ellipse(3, 5, obj.r * 1.12, obj.r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#454a47"; ctx.beginPath(); ctx.ellipse(0, 0, obj.r * 1.05, obj.r * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#626965"; ctx.beginPath(); ctx.ellipse(-obj.r * 0.2, -obj.r * 0.18, obj.r * 0.58, obj.r * 0.38, -0.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1273,22 +1300,22 @@
       const ox = (nodeShake.get(obj.id) || 0) > 0 ? Math.sin(nodeShake.get(obj.id) * 55) * 5 : 0;
       const r = obj.r;
       ctx.save(); ctx.translate(sx + ox, sy);
-      ctx.fillStyle = "rgba(14,30,12,0.3)"; ctx.beginPath(); ctx.ellipse(8, 10, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#255727"; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      const shades = ["#2f6f31", "#3e873a", "#4fa044"];
+      ctx.fillStyle = "rgba(0,0,0,0.48)"; ctx.beginPath(); ctx.ellipse(8, 10, r * 1.05, r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1c1713"; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      const shades = ["#26201a", "#302820", "#3a3027"];
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 + (obj.seed % 1);
         ctx.fillStyle = shades[i % shades.length];
         ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.38 - 1.5, Math.sin(a) * r * 0.38 - 1.5, r * 0.52, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = "rgba(170,230,120,0.28)"; ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.25, r * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(180,165,140,0.1)"; ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.25, r * 0.42, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
     function drawHorse(h, sx, sy) {
       ctx.save();
       ctx.translate(sx, sy);
-      ctx.fillStyle = "rgba(15,32,14,0.34)";
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
       ctx.beginPath(); ctx.ellipse(0, 12, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
       ctx.rotate(h.angle);
 
@@ -1304,13 +1331,13 @@
 
       ctx.fillStyle = h.color;
       ctx.beginPath(); ctx.ellipse(18, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1c1c1c";
+      ctx.fillStyle = "#0a0a0a";
       ctx.beginPath(); ctx.arc(21, -2.5, 1.2, 0, Math.PI * 2); ctx.arc(21, 2.5, 1.2, 0, Math.PI * 2); ctx.fill();
 
       if (h.saddled) {
-        ctx.fillStyle = "#8c4623";
+        ctx.fillStyle = "#5c2d17";
         ctx.beginPath(); ctx.roundRect(-7, -8, 14, 16, 3); ctx.fill();
-        ctx.fillStyle = "#ffd94a";
+        ctx.fillStyle = "#d4b87e";
         ctx.fillRect(-2, -7, 4, 14);
       }
       ctx.restore();
@@ -1319,7 +1346,7 @@
       if (!lp.ridingHorseId && Math.hypot(h.x - lp.x, h.y - lp.y) < 58) {
         ctx.font = '8px "Press Start 2P", monospace';
         ctx.textAlign = "center";
-        ctx.fillStyle = "#fff6b3";
+        ctx.fillStyle = "#e8d5ab";
         ctx.fillText(h.saddled ? "[E] RIDE" : "[E] SADDLE", sx, sy - 26);
       }
     }
@@ -1329,31 +1356,31 @@
       ctx.save();
       ctx.translate(sx, sy);
 
-      ctx.fillStyle = "rgba(15,32,14,0.36)";
+      ctx.fillStyle = "rgba(0,0,0,0.52)";
       ctx.beginPath(); ctx.ellipse(0, 12, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
 
       ctx.rotate(trader.angle);
-      ctx.fillStyle = trader.hurtTimer > 0 ? "#e63946" : "#275dad";
+      ctx.fillStyle = trader.hurtTimer > 0 ? "#a82a1e" : "#421e1a";
       ctx.beginPath(); ctx.ellipse(0, 0, 12, 14, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#f2c94c"; ctx.lineWidth = 2;
+      ctx.strokeStyle = "#9a8255"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(2, 0, 9, -1.5, 1.5); ctx.stroke();
 
-      ctx.fillStyle = "#e0b68c"; ctx.beginPath(); ctx.arc(2, 0, 8.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1b3b73"; ctx.beginPath(); ctx.arc(-1, 0, 9, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
-      ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(7.5, -3, 1.3, 0, Math.PI * 2); ctx.arc(7.5, 3, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#7a6f62"; ctx.beginPath(); ctx.arc(2, 0, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#261c1a"; ctx.beginPath(); ctx.arc(-1, 0, 9, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
+      ctx.fillStyle = "#e89f43"; ctx.beginPath(); ctx.arc(7.5, -3, 1.35, 0, Math.PI * 2); ctx.arc(7.5, 3, 1.35, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       if (trader.hp < trader.maxHp) {
-        ctx.fillStyle = "#1a1a1a"; ctx.fillRect(sx - 18, sy - 34, 36, 5);
-        ctx.fillStyle = "#e63946"; ctx.fillRect(sx - 17, sy - 33, 34 * (trader.hp / trader.maxHp), 3);
+        ctx.fillStyle = "#0e0c0a"; ctx.fillRect(sx - 18, sy - 34, 36, 5);
+        ctx.fillStyle = "#9c2419"; ctx.fillRect(sx - 17, sy - 33, 34 * (trader.hp / trader.maxHp), 3);
       }
 
       const lp = role === "p1" ? players.p1 : players.p2;
       if (Math.hypot(trader.x - lp.x, trader.y - lp.y) < 75 && !tradeOverlay.classList.contains("open")) {
         ctx.font = '8px "Press Start 2P", monospace';
         ctx.textAlign = "center";
-        ctx.fillStyle = "#fff6b3";
-        ctx.fillText("[E] TRADE", sx, sy - (trader.hp < trader.maxHp ? 42 : 28));
+        ctx.fillStyle = "#e8d5ab";
+        ctx.fillText("[E] BARTER", sx, sy - (trader.hp < trader.maxHp ? 42 : 28));
       }
     }
 
@@ -1361,14 +1388,14 @@
       if (!itemId) return;
       ctx.save(); ctx.translate(10, 11); ctx.rotate(-0.4 + swingOffset);
       if (itemId === "wood_pickaxe" || itemId === "stone_pickaxe") {
-        ctx.fillStyle = "#7a5131"; ctx.fillRect(0, -2, 21, 4);
-        ctx.fillStyle = itemId === "stone_pickaxe" ? "#b8c0bb" : "#a67449"; ctx.fillRect(15, -9, 4, 18);
+        ctx.fillStyle = "#4f3622"; ctx.fillRect(0, -2, 21, 4);
+        ctx.fillStyle = itemId === "stone_pickaxe" ? "#8b918e" : "#7d5b3e"; ctx.fillRect(15, -9, 4, 18);
       } else if (itemId === "wood_axe" || itemId === "stone_axe") {
-        ctx.fillStyle = "#7a5131"; ctx.fillRect(0, -2, 19, 4);
-        ctx.fillStyle = itemId === "stone_axe" ? "#d8dee9" : "#b5835a"; ctx.fillRect(12, -1, 7, 10);
+        ctx.fillStyle = "#4f3622"; ctx.fillRect(0, -2, 19, 4);
+        ctx.fillStyle = itemId === "stone_axe" ? "#b0b8c2" : "#8c6747"; ctx.fillRect(12, -1, 7, 10);
       } else if (itemId === "wood_sword" || itemId === "stone_sword") {
-        ctx.fillStyle = "#f2c94c"; ctx.fillRect(3, -5, 3, 10);
-        ctx.fillStyle = itemId === "stone_sword" ? "#dce5f2" : "#b5835a"; ctx.fillRect(6, -2.5, 18, 5);
+        ctx.fillStyle = "#b5975a"; ctx.fillRect(3, -5, 3, 10);
+        ctx.fillStyle = itemId === "stone_sword" ? "#c0c8d4" : "#8c6747"; ctx.fillRect(6, -2.5, 18, 5);
       }
       ctx.restore();
     }
@@ -1382,16 +1409,16 @@
       ctx.translate(sx, sy);
 
       if (isInWater(p.x, p.y) && !p.ridingHorseId) {
-        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(180,200,190,0.35)"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(0, 8, 16 + Math.sin(p.walkTime * 6) * 3, 8, 0, 0, Math.PI * 2); ctx.stroke();
       } else {
-        ctx.fillStyle = "rgba(15,32,14,0.34)";
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
         ctx.beginPath(); ctx.ellipse(0, 12, 15, 7.5, 0, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.rotate(p.angle);
       ctx.translate(0, -bob * 0.45);
-      ctx.fillStyle = "#3b2c20";
+      ctx.fillStyle = "#261f19";
       ctx.beginPath(); ctx.ellipse(-swing * 0.85, -7, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(swing * 0.85, 7, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1401,7 +1428,7 @@
       ctx.fillStyle = p.colors.body; ctx.beginPath(); ctx.ellipse(1, 0, 10, 11.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = p.colors.trim; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(2, 0, 7.5, -Math.PI * 0.65, Math.PI * 0.65); ctx.stroke();
       ctx.fillStyle = p.colors.skin; ctx.beginPath(); ctx.arc(2, 0, 8.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#1d1d1d"; ctx.beginPath(); ctx.arc(7.8, -3.2, 1.35, 0, Math.PI * 2); ctx.arc(7.8, 3.2, 1.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#111"; ctx.fillRect(6, -5, 3, 10); // Knight visor slit
       ctx.fillStyle = p.colors.hat; ctx.beginPath(); ctx.arc(0.5, 0, 8.2, Math.PI * 0.45, Math.PI * 1.55); ctx.fill();
       ctx.restore();
     }
@@ -1413,8 +1440,9 @@
       ctx.font = "600 12px sans-serif";
       const text = p.chatText.length > 48 ? p.chatText.slice(0, 45) + "…" : p.chatText;
       const bw = Math.min(180, ctx.measureText(text).width + 20);
-      ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.beginPath(); ctx.roundRect(sx - bw / 2, sy - 54, bw, 24, 8); ctx.fill();
-      ctx.fillStyle = "#1c241d"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(18, 15, 12, 0.94)"; ctx.strokeStyle = "#8a734a"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(sx - bw / 2, sy - 54, bw, 24, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e8d5ab"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(text, sx, sy - 42, bw - 10);
       ctx.restore();
     }
@@ -1565,7 +1593,7 @@
       }
 
       if (trader.alive) {
-        ctx.strokeStyle = "#8c6b43"; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#594833"; ctx.lineWidth = 2;
         horses.forEach(h => {
           if (!h.tied) return;
           ctx.beginPath();
@@ -1577,10 +1605,10 @@
 
       droppedItems.forEach(d => {
         const sx = d.x - camera.x, sy = d.y - camera.y + Math.sin(d.bob) * 3;
-        ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(sx, d.y - camera.y + 8, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = d.itemId === "coin" ? "#ffd94a" : d.itemId === "stone" ? "#9ea6a1" : "#8c5c38";
-        ctx.strokeStyle = "#1b2419"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(sx - 7, sy - 7, 14, 14, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(sx, d.y - camera.y + 8, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = d.itemId === "coin" ? "#e6d8be" : d.itemId === "stone" ? "#6e7370" : "#5c422c";
+        ctx.strokeStyle = "#0e0c0a"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(sx - 7, sy - 7, 14, 14, 2); ctx.fill(); ctx.stroke();
       });
 
       const list = [
@@ -1614,9 +1642,29 @@
         pt.x += pt.vx * dt; pt.y += pt.vy * dt;
         ctx.globalAlpha = pt.life / pt.maxLife;
         if (pt.type === "chip") { ctx.fillStyle = pt.color; ctx.fillRect(pt.x - camera.x, pt.y - camera.y, pt.size, pt.size); }
-        else { ctx.font = '9px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#111"; ctx.fillText(pt.text, pt.x - camera.x + 1, pt.y - camera.y + 1); ctx.fillStyle = pt.color; ctx.fillText(pt.text, pt.x - camera.x, pt.y - camera.y); }
+        else { ctx.font = '9px "Press Start 2P", monospace'; ctx.textAlign = "center"; ctx.fillStyle = "#000"; ctx.fillText(pt.text, pt.x - camera.x + 1, pt.y - camera.y + 1); ctx.fillStyle = pt.color; ctx.fillText(pt.text, pt.x - camera.x, pt.y - camera.y); }
       }
       ctx.globalAlpha = 1;
+
+      // Drifting ash & ember overlay
+      for (const e of embers) {
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        if (e.y < -10) { e.y = height + 10; e.x = Math.random() * width; }
+        if (e.x < -10) e.x = width + 10;
+        if (e.x > width + 10) e.x = -10;
+        ctx.globalAlpha = e.alpha;
+        ctx.fillStyle = e.isEmber ? "#e07a34" : "#9c9487";
+        ctx.fillRect(e.x, e.y, e.size, e.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // Dark atmospheric vignette
+      const vig = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.3, width / 2, height / 2, Math.max(width, height) * 0.72);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(5,4,3,0.68)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, width, height);
 
       drawMinimap(lp, rp);
       requestAnimationFrame(loop);
